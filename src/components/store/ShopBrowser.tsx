@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SearchX, X } from "lucide-react";
 import { inCategory, type ListedProduct } from "@/lib/site";
 import { ProductCard } from "./ProductCard";
+import { ScrollRow } from "./ScrollRow";
 import { SearchSuggest } from "./SearchSuggest";
 import { cx } from "./ui";
 
@@ -191,7 +192,7 @@ export function ShopBrowser({ products }: { products: ListedProduct[] }) {
           </div>
         </div>
         {categories.length > 0 && (
-          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
+          <ScrollRow className="mt-3">
             <button className={chip(!category)} onClick={() => pickCategory("")}>
               All
             </button>
@@ -200,10 +201,10 @@ export function ShopBrowser({ products }: { products: ListedProduct[] }) {
                 {c} <span className="opacity-60">{n}</span>
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
         {subcategories.length > 0 && (
-          <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden" aria-label={`${category} types`}>
+          <ScrollRow className="mt-2" label={`${category} types`}>
             <span className="shrink-0 pl-1 text-[13px] font-extrabold text-sea-muted" aria-hidden>
               ›
             </span>
@@ -215,10 +216,10 @@ export function ShopBrowser({ products }: { products: ListedProduct[] }) {
                 {c} <span className="opacity-60">{n}</span>
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
         {subsubs.length > 0 && (
-          <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden" aria-label={`${subcategory} types`}>
+          <ScrollRow className="mt-2" label={`${subcategory} types`}>
             <span className="shrink-0 pl-5 text-[13px] font-extrabold text-sea-muted" aria-hidden>
               ››
             </span>
@@ -230,7 +231,7 @@ export function ShopBrowser({ products }: { products: ListedProduct[] }) {
                 {c} <span className="opacity-60">{n}</span>
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
       </div>
 

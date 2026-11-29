@@ -164,6 +164,8 @@ export const DEFAULT_FAQ: Faq[] = [
   { q: "Can I ask before buying?", a: "Of course. Message us on WhatsApp and we will reply as soon as we can." },
 ];
 
+const BRAC_SWIFT = "BRAKBDDH";
+
 /** The shop's Sonali Bank account, until it is changed on the admin Website page. */
 const SONALI: BankAccount = {
   bank: "Sonali Bank PLC",
@@ -378,7 +380,8 @@ export function siteSettings(shop: Shop): SiteSettings {
     whatsapp: s?.whatsapp ?? shop.phone,
     facebook: s?.facebook ?? FACEBOOK_URL,
     bkash: { number: shop.phone, type: "Personal", ...s?.bkash },
-    bank: { bank: "", accountName: "", accountNumber: "", branch: "", routing: "", swift: "", ...s?.bank },
+    // BRAC Bank's SWIFT code, until one is typed on the Website page (the account was saved before SWIFT was asked)
+    bank: { bank: "", accountName: "", accountNumber: "", branch: "", routing: "", swift: /brac/i.test(s?.bank?.bank ?? "") ? BRAC_SWIFT : "", ...s?.bank },
     sonali: { ...SONALI, ...s?.sonali },
     // zones saved before couriers were listed give way to the courier rate sheet
     zones: s?.zones?.some((x) => x.area) ? s.zones : DEFAULT_ZONES,

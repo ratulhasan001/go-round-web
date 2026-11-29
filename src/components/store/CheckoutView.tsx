@@ -182,7 +182,7 @@ export function CheckoutView() {
   };
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <form ref={formRef} onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="grid gap-6">
         {note && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-[13.5px] font-semibold text-amber-800">{note}</p>}
 
@@ -248,7 +248,7 @@ export function CheckoutView() {
           )}
         </Panel>
 
-        <Panel>
+        <Panel id="checkout-delivery" className="scroll-mt-28">
           <h2 className="font-serif text-[24px]">2. Delivery zone</h2>
           <p className="mb-5 mt-1 text-[13px] text-sea-muted">Pick where we deliver, then the courier service. Charges are for parcels up to 1 kg.</p>
           {errors.zone && (
@@ -336,29 +336,46 @@ export function CheckoutView() {
           <h2 className="mb-5 font-serif text-[24px]">3. Payment</h2>
           {errors.method && <p className="mb-3 text-[13px] font-semibold text-red-600">{errors.method}</p>}
           <PayMethodPicker value={f.method} onChange={(m) => setF((x) => ({ ...x, method: m }))} />
-          <div className="mt-4">
-            <PaymentInfo shop={shop} method={f.method} amount={total} />
-          </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <SeaField label={isWallet(f.method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
-              <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={isWallet(f.method) ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
-            </SeaField>
-            <SeaField label={isWallet(f.method) ? `Paid from (${f.method} number)` : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
-              <SeaInput id="c-sender" name="sender" value={f.sender} onChange={set("sender")} />
-            </SeaField>
-          </div>
-          <ol className="mt-4 grid gap-2 rounded-2xl bg-white p-4 text-[13px] leading-relaxed text-sea-body ring-1 ring-sea-line sm:grid-cols-3">
-            {[
-              trxNeeded ? `Pay ${tk(total)} and type the transaction ID above` : "Place the order, ask us for the bank details, then send the reference",
-              "We check the payment by hand and approve your order",
-              "Your receipt is then ready to download on your order page",
-            ].map((t, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-sea-ink text-[11px] font-extrabold text-white">{i + 1}</span>
-                {t}
-              </li>
-            ))}
-          </ol>
+          {/* the amount to pay needs the delivery charge, so the payment details wait for the delivery choice */}
+          {!picked ? (
+            <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 sm:flex-row sm:items-center">
+              <Lock className="size-5 shrink-0 text-amber-700" />
+              <p className="flex-1 text-[13.5px] font-semibold leading-relaxed text-amber-800">Choose your delivery zone first - the amount to pay includes the delivery charge.</p>
+              <button
+                type="button"
+                onClick={() => document.getElementById("checkout-delivery")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className={btn("primary", "md", "shrink-0")}
+              >
+                Choose delivery
+              </button>
+            </div>
+          ) : (
+            <>
+            <div className="mt-4">
+              <PaymentInfo shop={shop} method={f.method} amount={total} />
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <SeaField label={isWallet(f.method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
+                <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={isWallet(f.method) ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
+              </SeaField>
+              <SeaField label={isWallet(f.method) ? `Paid from (${f.method} number)` : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
+                <SeaInput id="c-sender" name="sender" value={f.sender} onChange={set("sender")} />
+              </SeaField>
+            </div>
+            <ol className="mt-4 grid gap-2 rounded-2xl bg-white p-4 text-[13px] leading-relaxed text-sea-body ring-1 ring-sea-line sm:grid-cols-3">
+              {[
+                trxNeeded ? `Pay ${tk(total)} and type the transaction ID above` : "Place the order, ask us for the bank details, then send the reference",
+                "We check the payment by hand and approve your order",
+                "Your receipt is then ready to download on your order page",
+              ].map((t, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-sea-ink text-[11px] font-extrabold text-white">{i + 1}</span>
+                  {t}
+                </li>
+              ))}
+            </ol>
+            </>
+          )}
         </Panel>
       </div>
 
@@ -530,7 +547,7 @@ export function CheckoutView() {
             </p>
           )}
           <button type="submit" disabled={busy} className={btn("primary", "lg", "mt-5 w-full")}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} Place order · {tk(total)}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} {picked ? `Place order · ${tk(total)}` : "Choose delivery to continue"}
           </button>
           <p className="mt-3 text-center text-[12px] leading-relaxed text-sea-muted">We approve your payment by hand, then your receipt is ready to download.</p>
         </div>

@@ -58,6 +58,10 @@ export function SeaField({ label, hint, error, children, className, htmlFor }: {
   );
 }
 
-export function Panel({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cx("rounded-[28px] border border-sea-line bg-sea-paper p-5 sm:p-7", className)}>{children}</div>;
+export function Panel({ className, children, id }: { className?: string; children: React.ReactNode; id?: string }) {
+  return (
+    <div id={id} className={cx("rounded-[28px] border border-sea-line bg-sea-paper p-5 sm:p-7", className)}>
+      {children}
+    </div>
+  );
 }

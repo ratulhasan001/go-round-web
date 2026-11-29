@@ -18,11 +18,13 @@ export function CopyText({ text, label }: { text: string; label?: string }) {
           setTimeout(() => setDone(false), 1500);
         });
       }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-bold text-sea-ink ring-1 ring-sea-line transition hover:ring-sea-ink/30"
+      // one width whether it says Copy or Copied, so the buttons stay in line; just the icon on a phone
+      className="inline-flex size-8 items-center justify-center gap-1.5 rounded-full bg-white text-[12.5px] font-bold text-sea-ink ring-1 ring-sea-line transition hover:ring-sea-ink/30 sm:h-8 sm:w-[5.5rem]"
       aria-label={`Copy ${label ?? text}`}
+      title={done ? "Copied" : `Copy ${label ?? ""}`.trim()}
     >
       {done ? <Check className="size-3.5 text-sea-leaf" /> : <Copy className="size-3.5" />}
-      {done ? "Copied" : "Copy"}
+      <span className="hidden sm:inline">{done ? "Copied" : "Copy"}</span>
     </button>
   );
 }
@@ -31,11 +33,11 @@ export function CopyText({ text, label }: { text: string; label?: string }) {
 function Row({ k, v, copy }: { k: string; v?: string; copy?: boolean | "text" }) {
   if (!v) return null;
   return (
-    <div className="flex items-center justify-between gap-3 py-2">
-      <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-sea-muted">{k}</span>
-      <span className="flex items-center gap-2 text-right text-[14.5px] font-extrabold">
-        <span className={copy ? "whitespace-nowrap" : undefined}>{v}</span> {copy && <CopyText text={copy === "text" ? v.trim() : v.replace(/^\+880 /, "0").replace(/[-\s]/g, "")} label={k} />}
-      </span>
+    // label | value | a Copy slot every row keeps (empty or not), so the values and the Copy buttons each line up
+    <div className="grid grid-cols-[auto_1fr_2rem] items-center gap-x-2.5 py-2 sm:grid-cols-[auto_1fr_5.5rem]">
+      <span className="whitespace-nowrap text-[13px] font-semibold text-sea-muted">{k}</span>
+      <span className="min-w-0 text-right text-[14.5px] font-extrabold [overflow-wrap:anywhere]">{v}</span>
+      <span className="flex justify-end">{copy && <CopyText text={copy === "text" ? v.trim() : v.replace(/^\+880 /, "0").replace(/[-\s]/g, "")} label={k} />}</span>
     </div>
   );
 }

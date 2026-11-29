@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 import { randomBytes, randomUUID } from "node:crypto";
 import { clean, normPhone, phoneKey } from "@/lib/phone";
-import { cleanCode, deliveryFee, makeOrderCode, needsTrxAtCheckout, onSite, siteSettings, splitPoliceStation, thumb, withPoliceStation } from "@/lib/site";
+import { cleanCode, deliveryFee, makeOrderCode, needsTrxAtCheckout, onSite, payCharge, repriceOrder, siteSettings, splitPoliceStation, thumb, withPoliceStation } from "@/lib/site";
 import { ORDER_PAY_METHODS, type CouponCode, type Invoice, type Order, type OrderItem, type OrderPayMethod, type Product, type ProductVariant } from "@/lib/types";
 import { findVariant, hasVariants, sellable, variantName, withVariants } from "@/lib/variants";
 import { db } from "./db";
@@ -145,6 +145,8 @@ export async function placeOrder(body: Record<string, unknown>, accountId: strin
       coupon = { id: row!.id, data: c, offer };
     }
 
+    const base = round2(subtotal + fee - (coupon?.offer.amount ?? 0));
+    const charge = payCharge(method!, base);
     const order: Order = {
       id: randomUUID(),
       code: "",
@@ -159,7 +161,9 @@ export async function placeOrder(body: Record<string, unknown>, accountId: strin
       ...(weight > 0 ? { weight } : {}),
       ...(quote ? { deliveryQuote: true } : {}),
       ...(coupon ? { coupon: coupon.offer } : {}),
-      total: round2(subtotal + fee - (coupon?.offer.amount ?? 0)),
+      // bKash / Nagad add their charge on top (see payCharge)
+      ...(charge ? { payCharge: charge } : {}),
+      total: round2(base + charge),
       payment: { method: method!, ...(trxId ? { trxId, submittedAt: now } : {}), ...(sender ? { sender } : {}) },
       ...(clean(body.note) ? { note: String(body.note).trim().slice(0, 500) } : {}),
       createdAt: now,
@@ -252,9 +256,11 @@ export async function addPayment(order: Order, body: Record<string, unknown>) {
   const { method, trxId, sender } = readPayment(body);
   if (!trxId) throw new OrderError(422, { error: "invalid", fields: { trxId: "Please enter the transaction ID." } });
   if (order.status === "cancelled" || order.payment.verified) throw new OrderError(409, { error: "locked", message: "This order's payment can't be changed any more." });
+  // paying another way changes the bKash / Nagad charge, and so the total
+  const priced = repriceOrder(order, method ?? order.payment.method);
   const next: Order = {
-    ...order,
-    payment: { ...order.payment, method: method ?? order.payment.method, trxId, ...(sender ? { sender } : {}), submittedAt: Date.now() },
+    ...priced,
+    payment: { ...priced.payment, trxId, ...(sender ? { sender } : {}), submittedAt: Date.now() },
     seen: false,
     updatedAt: Date.now(),
   };
@@ -286,7 +292,8 @@ export function mergeOrder(server: Order | undefined, incoming: Order): Order {
   if ((s?.submittedAt ?? 0) > (i?.submittedAt ?? 0))
     // the admin's copy (and any "payment not found" it carries) is about the details the customer has since replaced
     return {
-      ...incoming,
+      // the customer may have changed how they pay, and with it the bKash / Nagad charge
+      ...repriceOrder(incoming, s.method),
       payment: { ...i, method: s.method, trxId: s.trxId, sender: s.sender, submittedAt: s.submittedAt, rejectedAt: s.rejectedAt },
       seen: incoming.seen && server.seen,
     };

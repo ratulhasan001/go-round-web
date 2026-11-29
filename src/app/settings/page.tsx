@@ -163,7 +163,7 @@ export default function SettingsPage() {
                 <Label>Payment channel (%)</Label>
                 <div className="flex flex-col gap-2">
                   {PAYMENT_METHODS.map((m) => (
-                    <RateInput key={m} label={m} value={shop.rates.pay[m]} onChange={(v) => set("rates", { ...shop.rates, pay: { ...shop.rates.pay, [m]: v } })} />
+                    <RateInput key={m} label={m} value={shop.rates.pay[m] ?? 0} onChange={(v) => set("rates", { ...shop.rates, pay: { ...shop.rates.pay, [m]: v } })} />
                   ))}
                 </div>
               </div>

@@ -15,7 +15,7 @@ export const DEFAULT_SHOP: Shop = {
   logo: "/logo.png",
   watermark: true,
   rates: {
-    pay: { Cash: 0, bKash: 2, "Bank Transfer": 0, Card: 0 },
+    pay: { Cash: 0, bKash: 2, Nagad: 0, "Bank Transfer": 0, Card: 0 },
     courier: { None: 0, Pathao: 0, Steadfast: 1, Other: 0 },
   },
 };

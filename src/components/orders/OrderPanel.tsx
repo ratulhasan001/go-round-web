@@ -22,10 +22,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { invoiceFromOrder, isOrderPayment, orderPayment } from "@/lib/orderReceipt";
+import { invoiceFromOrder, isOrderPayment, orderPayment, withPayCharge } from "@/lib/orderReceipt";
 import { computeTotals } from "@/lib/calc";
-import { ORDER_HINT, ORDER_LABEL, PROGRESS_LABEL, PROGRESS_STEPS, fmtWhen, markedChecking, progressIndex, payState, thumb, tk, waLink } from "@/lib/site";
-import type { Order, OrderMessageKey, OrderStatus } from "@/lib/types";
+import { ORDER_HINT, ORDER_LABEL, PROGRESS_LABEL, PROGRESS_STEPS, fmtWhen, markedChecking, payChargeLabel, progressIndex, payState, repriceOrder, thumb, tk, waLink } from "@/lib/site";
+import { isWallet, type Order, type OrderMessageKey, type OrderStatus } from "@/lib/types";
 import { ORDER_MESSAGES, messageKeyFor } from "@/lib/orderMessages";
 import { Modal } from "../Modal";
 import { Button, Input, Label, Select, Textarea, cx, useToast } from "../ui";
@@ -159,8 +159,10 @@ function Body({ order: o, save, shopName }: { order: Order; save: (o: Order) => 
     if (!charge.trim() || !Number.isFinite(fee)) return toast("Type the delivery charge", "err");
     // a coupon keeps what it takes off (a free-delivery coupon now covers the charge too)
     const coupon = o.coupon ? { ...o.coupon, amount: couponAmount(o.subtotal, fee, o.coupon) } : undefined;
-    save({ ...o, delivery: fee, ...(coupon ? { coupon } : {}), total: Math.round((o.subtotal + fee - (coupon?.amount ?? 0)) * 100) / 100, deliveryQuote: false });
-    if (linked) saveInvoice({ ...linked, delivery: fee }, { remember: false });
+    // a bKash / Nagad charge is worked out again on the new total
+    const next = repriceOrder({ ...o, delivery: fee, ...(coupon ? { coupon } : {}), deliveryQuote: false }, o.payment.method, Math.round((o.subtotal + fee - (coupon?.amount ?? 0)) * 100) / 100);
+    save(next);
+    if (linked) saveInvoice(withPayCharge({ ...linked, delivery: fee }, next), { remember: false });
     setCharge("");
     toast(`Delivery charge ${tk(fee)} added - send the customer an update`);
   };
@@ -262,7 +264,7 @@ function Body({ order: o, save, shopName }: { order: Order; save: (o: Order) => 
         </div>
         {o.status === "placed" && (
           <p className="mt-2 text-[12px] text-muted">
-            Check that {tk(o.total)} reached your {o.payment.method === "bKash" ? "bKash" : "bank account"} first. Approving makes the receipt, and the customer can download it from the website.
+            Check that {tk(o.total)} reached your {isWallet(o.payment.method) ? o.payment.method : `${o.payment.method === "Sonali Bank" ? "Sonali Bank" : "BRAC Bank"} account`} first. Approving makes the receipt, and the customer can download it from the website.
           </p>
         )}
         <div className="mt-2 flex flex-wrap gap-1">
@@ -293,7 +295,7 @@ function Body({ order: o, save, shopName }: { order: Order; save: (o: Order) => 
         </h3>
         {o.payment.trxId ? (
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-[13.5px]">
-            <dt className="text-muted">{o.payment.method === "bKash" ? "TrxID" : "Reference"}</dt>
+            <dt className="text-muted">{isWallet(o.payment.method) ? "TrxID" : "Reference"}</dt>
             <dd className="flex min-w-0 items-center gap-2">
               <span className="truncate font-mono font-bold tracking-wide">{o.payment.trxId}</span>
               <button type="button" onClick={() => copy(o.payment.trxId!, "Transaction ID")} className="grid size-7 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink" aria-label="Copy transaction ID">
@@ -433,6 +435,12 @@ function Body({ order: o, save, shopName }: { order: Order; save: (o: Order) => 
             <div className="flex justify-between">
               <dt className="text-muted">Parcel weight</dt>
               <dd className="font-amount">{o.weight} kg</dd>
+            </div>
+          )}
+          {!!o.payCharge && (
+            <div className="flex justify-between">
+              <dt className="text-muted">{payChargeLabel(o.payment.method)}</dt>
+              <dd className="font-amount">{tk(o.payCharge)}</dd>
             </div>
           )}
           <div className="flex justify-between text-[16px]">

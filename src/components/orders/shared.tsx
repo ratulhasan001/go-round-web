@@ -1,8 +1,8 @@
 "use client";
 
-import { ORDER_LABEL, PAY_LABEL, absolute, payState, publicLinks, siteSettings, tk } from "@/lib/site";
+import { ORDER_LABEL, PAY_LABEL, absolute, bankFor, payState, publicLinks, siteSettings, tk } from "@/lib/site";
 import { fillMessage, messageKeyFor, messageTemplate } from "@/lib/orderMessages";
-import type { Order, OrderMessageKey, OrderStatus, Shop } from "@/lib/types";
+import { isWallet, type Order, type OrderMessageKey, type OrderStatus, type Shop } from "@/lib/types";
 import { cx } from "../ui";
 
 export const STATUS_TONE: Record<OrderStatus, string> = {
@@ -59,13 +59,12 @@ export const itemSummary = (o: Order) => o.items.map((i) => `${i.qty} × ${i.nam
 /** How to pay, as a few lines for a WhatsApp message. */
 export function payInstructions(o: Order, shop: Shop) {
   const s = siteSettings(shop);
-  if (o.payment.method === "bKash")
-    return [`Please send ${tk(o.total)} by bKash (${s.bkash.type === "Personal" ? "Send Money" : "Payment"}) to *${s.bkash.number}* and reply with the transaction ID.`];
-  const b = s.bank;
+  if (isWallet(o.payment.method)) return [`Please send ${tk(o.total)} by ${o.payment.method} (Send Money) to *${s.bkash.number}* and reply with the transaction ID.`];
+  const b = bankFor(s, o.payment.method);
   if (!b.accountNumber.trim()) return [`Please reply here and we'll send our bank details for the ${tk(o.total)} transfer.`];
   return [
     `Please transfer ${tk(o.total)} to:`,
-    ...[b.bank && `Bank: ${b.bank}`, b.accountName && `Account name: ${b.accountName}`, `Account no: ${b.accountNumber}`, b.branch && `Branch: ${b.branch}`, b.routing && `Routing: ${b.routing}`].filter(Boolean),
+    ...[b.bank && `Bank: ${b.bank}`, b.accountName && `Account name: ${b.accountName}`, `Account no: ${b.accountNumber}`, b.branch && `Branch: ${b.branch}`, b.routing && `Routing: ${b.routing}`, b.swift && `SWIFT: ${b.swift}`].filter(Boolean),
     `and reply with the transfer reference.`,
   ] as string[];
 }

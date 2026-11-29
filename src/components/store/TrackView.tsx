@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, Check, Download, FileText, Hourglass, Loader2, PartyPopper, Search, Truck } from "lucide-react";
-import { ORDER_HINT, ORDER_LABEL, PAY_LABEL, PROGRESS_LABEL, PROGRESS_STEPS, progressAt, progressIndex, cleanCode, fmtWhen, payState, tk, waLink } from "@/lib/site";
+import { ORDER_HINT, ORDER_LABEL, PAY_LABEL, PROGRESS_LABEL, PROGRESS_STEPS, progressAt, progressIndex, cleanCode, fmtWhen, payChargeLabel, payState, repriceOrder, tk, waLink } from "@/lib/site";
+import { isWallet } from "@/lib/types";
 import type { OrderView } from "@/lib/server/orders";
 import { recentOrders, useShop } from "./StoreContext";
-import { PaymentInfo } from "./PaymentInfo";
+import { PayMethodPicker, PaymentInfo } from "./PaymentInfo";
 import { ProductImage } from "./ProductImage";
 import { WhatsAppIcon } from "./Icons";
 import { Panel, SeaField, SeaInput, btn, cx } from "./ui";
@@ -311,6 +312,12 @@ export function OrderCard({
                 <dd className="shrink-0 font-bold tabular-nums">{order.coupon.amount > 0 ? `− ${tk(order.coupon.amount)}` : "Applied"}</dd>
               </div>
             )}
+            {!!order.payCharge && (
+              <div className="flex justify-between">
+                <dt>{payChargeLabel(order.payment.method)}</dt>
+                <dd className="font-bold tabular-nums">{tk(order.payCharge)}</dd>
+              </div>
+            )}
             <div className="mt-1 flex justify-between text-[17px]">
               <dt className="font-extrabold">Total</dt>
               <dd className="font-extrabold tabular-nums">{tk(order.total)}</dd>
@@ -388,23 +395,17 @@ function PaymentBlock({ order, phone, onChange }: { order: OrderView; phone?: st
           {pay === "rejected" && (
             <p className="flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-[13.5px] font-semibold text-red-700">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              We couldn&apos;t find a payment with transaction ID {order.payment.trxId}. Please check the number in your {order.payment.method === "bKash" ? "bKash message" : "bank app"} and send it again.
+              We couldn&apos;t find a payment with transaction ID {order.payment.trxId}. Please check the number in your {isWallet(order.payment.method) ? `${order.payment.method} message` : "bank app"} and send it again.
             </p>
           )}
-          <div className="flex gap-2">
-            {(["bKash", "Bank Transfer"] as const).map((m) => (
-              <button type="button" key={m} onClick={() => setMethod(m)} className={cx("h-10 rounded-full px-4 text-[13.5px] font-bold transition", method === m ? "bg-sea-ink text-white" : "border border-sea-line bg-white")}>
-                {m}
-              </button>
-            ))}
-          </div>
-          <PaymentInfo shop={shop} method={method} amount={order.total} code={order.code} />
+          <PayMethodPicker value={method} onChange={setMethod} name="pay-method" />
+          <PaymentInfo shop={shop} method={method} amount={repriceOrder(order, method).total} code={order.code} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <SeaField label={method === "bKash" ? "Transaction ID (TrxID)" : "Transaction / reference no."} error={err} htmlFor="p-trx">
+            <SeaField label={isWallet(method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} error={err} htmlFor="p-trx">
               <SeaInput id="p-trx" value={trxId} onChange={(e) => setTrxId(e.target.value.toUpperCase())} autoCapitalize="characters" required invalid={!!err} />
             </SeaField>
             <SeaField label="Paid from" hint="optional" htmlFor="p-sender">
-              <SeaInput id="p-sender" value={sender} onChange={(e) => setSender(e.target.value)} placeholder={method === "bKash" ? "Your bKash number" : "Account name"} />
+              <SeaInput id="p-sender" value={sender} onChange={(e) => setSender(e.target.value)} placeholder={isWallet(method) ? `Your ${method} number` : "Account name"} />
             </SeaField>
           </div>
           <button type="submit" disabled={busy || !trxId.trim()} className={btn("teal", "lg", "w-full sm:w-auto sm:justify-self-start")}>

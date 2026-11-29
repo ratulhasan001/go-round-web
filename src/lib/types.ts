@@ -1,14 +1,14 @@
 import type { OrderCoupon } from "./couponRules";
-export type PaymentMethod = "Cash" | "bKash" | "Bank Transfer" | "Card";
+export type PaymentMethod = "Cash" | "bKash" | "Nagad" | "Bank Transfer" | "BRAC Bank" | "Sonali Bank" | "Card";
 
-export const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "bKash", "Bank Transfer", "Card"];
+export const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "bKash", "Nagad", "Bank Transfer", "Card"];
 
 export type Courier = "None" | "Pathao" | "Steadfast" | "Other";
 export const COURIERS: Courier[] = ["None", "Pathao", "Steadfast", "Other"];
 
 /** Percentage charges per payment channel / courier (editable in Settings). */
 export interface ChargeRates {
-  pay: Record<PaymentMethod, number>;
+  pay: Partial<Record<PaymentMethod, number>>; // shops saved before Nagad have no rate for it (0)
   courier: Record<Courier, number>;
 }
 
@@ -112,6 +112,15 @@ export interface Faq {
 }
 
 /** Settings for the public store, edited on the admin "Website" page. */
+export interface BankAccount {
+  bank: string;
+  accountName: string;
+  accountNumber: string;
+  branch: string;
+  routing: string;
+  swift?: string;
+}
+
 export interface SiteSettings {
   settingsVersion?: number; // see siteSettings(): older saved settings get one-time fixes
   open: boolean; // taking orders on the website
@@ -120,7 +129,8 @@ export interface SiteSettings {
   whatsapp: string; // WhatsApp number customers message
   facebook: string; // Facebook page link
   bkash: { number: string; type: "Personal" | "Merchant" | "Agent"; qr?: string }; // qr: photo of the bKash QR code
-  bank: { bank: string; accountName: string; accountNumber: string; branch: string; routing: string };
+  bank: BankAccount; // BRAC Bank
+  sonali: BankAccount; // Sonali Bank (its Sonali e-Wallet QR is public/pay/sonali-qr.webp)
   zones: DeliveryZone[];
   freeDeliveryOver: number; // order subtotal from which delivery is free (0 = never)
   address: string; // where the shop is, as the website shows it
@@ -191,8 +201,16 @@ export interface HomeSettings {
 }
 
 export type OrderStatus = "placed" | "confirmed" | "shipped" | "delivered" | "cancelled";
-export type OrderPayMethod = "bKash" | "Bank Transfer";
-export const ORDER_PAY_METHODS: OrderPayMethod[] = ["bKash", "Bank Transfer"];
+/**
+ * Internet banking (bKash, Nagad: send money, same number) or bank transfer (BRAC Bank, Sonali Bank).
+ * "Bank Transfer" is from older orders, before the bank was chosen: it was the BRAC Bank account.
+ */
+export type OrderPayMethod = "bKash" | "Nagad" | "BRAC Bank" | "Sonali Bank" | "Bank Transfer";
+export const ORDER_PAY_METHODS: OrderPayMethod[] = ["bKash", "Nagad", "BRAC Bank", "Sonali Bank", "Bank Transfer"];
+export const WALLET_METHODS = ["bKash", "Nagad"] as const satisfies OrderPayMethod[];
+export const BANK_METHODS = ["BRAC Bank", "Sonali Bank"] as const satisfies OrderPayMethod[];
+/** bKash or Nagad: paid by send money, with a TrxID. */
+export const isWallet = (m: string) => m === "bKash" || m === "Nagad";
 
 export interface OrderItem {
   productId: string;
@@ -219,11 +237,12 @@ export interface Order {
   weight?: number; // kg, from the products' weights (when they have one)
   deliveryQuote?: boolean; // the delivery charge depends on the location and isn't in the total yet
   coupon?: OrderCoupon; // a coupon the customer used at checkout (already taken off the total)
+  payCharge?: number; // bKash / Nagad charge (2% of the rest of the total), already in the total
   total: number;
   payment: {
     method: OrderPayMethod;
-    trxId?: string; // bKash transaction id / bank reference the customer typed
-    sender?: string; // bKash number or account name it was paid from
+    trxId?: string; // bKash / Nagad transaction id or bank reference the customer typed
+    sender?: string; // bKash / Nagad number or account name it was paid from
     submittedAt?: number; // when the customer gave the payment details
     verified?: boolean; // the shop has checked the money arrived
     verifiedAt?: number;

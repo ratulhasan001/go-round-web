@@ -1,5 +1,5 @@
 // Shared by the customer website, its API routes and the admin panel. Nothing here touches the browser or the server.
-import { DELIVERY_AREAS, type DeliveryArea, type DeliveryZone, type Faq, type HomeBlockStyle, type HomeSectionId, type HomeSectionKey, type HeroShowcase, type HomeSettings, type Order, type OrderStatus, type Product, type Shop, type SiteSettings } from "./types";
+import { DELIVERY_AREAS, type DeliveryArea, type DeliveryZone, type Faq, type HomeBlockStyle, type HomeSectionId, type HomeSectionKey, type HeroShowcase, type HomeSettings, type Order, type OrderStatus, type Product, type Shop, type SiteSettings, type BankAccount, type OrderPayMethod, isWallet } from "./types";
 import { hasVariants, leadVariant, sellable, sortVariants, variantInStock, variantLabel } from "./variants";
 
 // ---------- where everything lives ----------
@@ -150,7 +150,7 @@ Steadfast hub delivery: 60 BDT (inside Dhaka) & 120 BDT (outside Dhaka)
 Steadfast items over 1 kg: +25 BDT per extra kg (inside & outside Dhaka)
 Pathao items over 1 kg: +20 BDT per extra kg (inside Dhaka) & +40 BDT per extra kg (outside Dhaka)`;
 
-const PAY_A = "We accept bKash and bank transfer. At checkout, send the total and type in the transaction ID. We check every payment by hand and approve your order as soon as it reaches us.";
+const PAY_A = "We accept bKash and Nagad (send money), and bank transfer to BRAC Bank or Sonali Bank. At checkout, send the total and type in the transaction ID. We check every payment by hand and approve your order as soon as it reaches us.";
 const RECEIPT_A = "Once we approve your payment, open Order status and type the mobile number you ordered with (or go to My account). Tap Download receipt to save it as a PDF.";
 const PAY_Q = "How can I pay & how do I get my receipt?";
 const SHIP_Q = "When will my order be shipped & how much is delivery?";
@@ -163,6 +163,16 @@ export const DEFAULT_FAQ: Faq[] = [
   { q: "Do I need an account?", a: "No. You can check out as a guest. An account just keeps your details and order history in one place." },
   { q: "Can I ask before buying?", a: "Of course. Message us on WhatsApp and we will reply as soon as we can." },
 ];
+
+/** The shop's Sonali Bank account, until it is changed on the admin Website page. */
+const SONALI: BankAccount = {
+  bank: "Sonali Bank PLC",
+  accountName: "MD.FAHIM AHMED",
+  accountNumber: "2721901006316",
+  branch: "South Central Road Branch, Khulna",
+  routing: "200472296",
+  swift: "BSONBDDH",
+};
 
 /** The website settings with defaults filled in from the shop profile. */
 export const DEFAULT_ADDRESS = "Dhaka/Khulna, Bangladesh";
@@ -368,7 +378,8 @@ export function siteSettings(shop: Shop): SiteSettings {
     whatsapp: s?.whatsapp ?? shop.phone,
     facebook: s?.facebook ?? FACEBOOK_URL,
     bkash: { number: shop.phone, type: "Personal", ...s?.bkash },
-    bank: { bank: "", accountName: "", accountNumber: "", branch: "", routing: "", ...s?.bank },
+    bank: { bank: "", accountName: "", accountNumber: "", branch: "", routing: "", swift: "", ...s?.bank },
+    sonali: { ...SONALI, ...s?.sonali },
     // zones saved before couriers were listed give way to the courier rate sheet
     zones: s?.zones?.some((x) => x.area) ? s.zones : DEFAULT_ZONES,
     freeDeliveryOver: s?.freeDeliveryOver ?? 0,
@@ -677,8 +688,26 @@ export const PAY_LABEL: Record<PayState, string> = {
   verified: "Payment approved",
 };
 
+/** bKash and Nagad cost the customer this much more (a % of the total); bank transfer adds nothing. */
+export const PAY_CHARGE_PCT = 2;
+/** The bKash / Nagad charge on `base` (the total before it), in whole taka; 0 for bank transfer. */
+export const payCharge = (method: string, base: number) => (isWallet(method) ? Math.round((Math.max(0, base) * PAY_CHARGE_PCT) / 100) : 0);
+export const payChargeLabel = (method: string) => `${method} charge (${PAY_CHARGE_PCT}%)`;
+/** An order's total before its bKash / Nagad charge. */
+export const orderBase = (o: Pick<Order, "total" | "payCharge">) => Math.round((o.total - (o.payCharge ?? 0)) * 100) / 100;
+/** The order paid another way, or with a new total before the charge: the charge and the total follow. */
+export function repriceOrder<T extends Pick<Order, "total" | "payCharge" | "payment">>(o: T, method: OrderPayMethod = o.payment.method, base = orderBase(o)): T {
+  const charge = payCharge(method, base);
+  const { payCharge: _old, ...rest } = o;
+  void _old;
+  return { ...rest, ...(charge ? { payCharge: charge } : {}), total: Math.round((base + charge) * 100) / 100, payment: { ...o.payment, method } } as T;
+}
+
+/** The account a bank-transfer method pays into ("Bank Transfer", from older orders, was the BRAC Bank one). */
+export const bankFor = (s: SiteSettings, method: string) => (method === "Sonali Bank" ? s.sonali : s.bank);
+
 /** Bank transfer with no bank details on the website: the customer has to ask for them first, so pays after ordering. */
-export const needsTrxAtCheckout = (s: SiteSettings, method: string) => method === "bKash" || !!s.bank.accountNumber.trim();
+export const needsTrxAtCheckout = (s: SiteSettings, method: string) => isWallet(method) || !!bankFor(s, method).accountNumber.trim();
 
 /**
  * The progress line shown on an order: the order steps, with "Payment check" between Order placed and Approved and

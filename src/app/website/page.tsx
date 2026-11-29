@@ -7,7 +7,7 @@ import { DEFAULT_ABOUT, DEFAULT_FAQ, DEFAULT_HOME, DEFAULT_HOURS, DEFAULT_ZONES,
 import { CATEGORY_ICONS, categoryIconId, iconKey } from "@/lib/categoryIcons";
 import { forget, storePhoto } from "@/lib/photos";
 import { uid } from "@/lib/calc";
-import { DELIVERY_AREAS, type DeliveryZone, type HeroShowcase, type HomeSettings, type Review, type SiteSettings } from "@/lib/types";
+import { DELIVERY_AREAS, type DeliveryZone, type HeroShowcase, type HomeSettings, type Review, type SiteSettings, type BankAccount } from "@/lib/types";
 import { SectionIcon } from "@/components/nav";
 import { BlocksEditor, HeadlinesEditor, LayoutEditor, LogoListEditor, PreviewPanel } from "@/components/website/HomeDesign";
 import { VisitorsPanel } from "@/components/website/Visitors";
@@ -46,7 +46,6 @@ export default function WebsitePage() {
 
   const onSiteCount = products.filter((p) => p.onSite !== false && p.name.trim() && p.price > 0).length;
   const withPhoto = products.filter((p) => p.onSite !== false && p.images?.length).length;
-  const bankEmpty = !s.bank.accountNumber.trim();
 
   return (
     <div className="animate-fade-up">
@@ -227,43 +226,52 @@ export default function WebsitePage() {
             {/* payments */}
             <Card className="p-5 sm:p-6">
               <SectionTitle icon={<Landmark className="size-4" />} title="Payments" hint="Shown to customers at checkout and on the order tracking page" />
-              <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-pink-700">bKash</p>
-              <div className="grid gap-4 sm:grid-cols-[1fr_170px]">
-                <Field label="bKash number">
-                  <Input type="tel" inputMode="tel" value={s.bkash.number} placeholder="01XXXXXXXXX" onChange={(e) => set({ bkash: { ...s.bkash, number: e.target.value } })} />
-                </Field>
-                <Field label="Account type">
-                  <Select value={s.bkash.type} onChange={(e) => set({ bkash: { ...s.bkash, type: e.target.value as SiteSettings["bkash"]["type"] } })}>
-                    <option value="Personal">Personal (Send Money)</option>
-                    <option value="Merchant">Merchant (Payment)</option>
-                    <option value="Agent">Agent (Cash In)</option>
-                  </Select>
-                </Field>
-              </div>
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-pink-700">Internet banking · bKash &amp; Nagad</p>
+              <Field label="bKash / Nagad number (send money)">
+                <Input type="tel" inputMode="tel" value={s.bkash.number} placeholder="01XXXXXXXXX" onChange={(e) => set({ bkash: { ...s.bkash, number: e.target.value, type: "Personal" } })} />
+              </Field>
+              <p className="mt-1.5 text-[12px] text-muted">Customers send money to this number by bKash or Nagad. The QR code below is shown for bKash only.</p>
               <BkashQr value={s.bkash.qr ?? ""} cloud={mode === "cloud"} onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, qr: qr || undefined } })} />
-              <p className="mb-2 mt-5 text-[12px] font-bold uppercase tracking-wide text-aqua-deep">Bank transfer</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Bank name">
-                  <Input value={s.bank.bank} placeholder="e.g. Dutch-Bangla Bank" onChange={(e) => set({ bank: { ...s.bank, bank: e.target.value } })} />
-                </Field>
-                <Field label="Account name">
-                  <Input value={s.bank.accountName} placeholder="e.g. Go Round" onChange={(e) => set({ bank: { ...s.bank, accountName: e.target.value } })} />
-                </Field>
-                <Field label="Account number">
-                  <Input inputMode="numeric" value={s.bank.accountNumber} placeholder="Account number" onChange={(e) => set({ bank: { ...s.bank, accountNumber: e.target.value } })} />
-                </Field>
-                <Field label="Branch">
-                  <Input value={s.bank.branch} placeholder="Optional" onChange={(e) => set({ bank: { ...s.bank, branch: e.target.value } })} />
-                </Field>
-                <Field label="Routing number">
-                  <Input inputMode="numeric" value={s.bank.routing} placeholder="Optional" onChange={(e) => set({ bank: { ...s.bank, routing: e.target.value } })} />
-                </Field>
-              </div>
-              {bankEmpty && (
-                <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">
-                  No account number yet: customers who choose bank transfer are asked to message you on WhatsApp for the bank details.
-                </p>
-              )}
+              {(
+                [
+                  ["bank", "BRAC Bank", "e.g. BRAC Bank PLC"],
+                  ["sonali", "Sonali Bank", "e.g. Sonali Bank PLC"],
+                ] as const
+              ).map(([key, title, example]) => {
+                const b = s[key];
+                const put = (patch: Partial<BankAccount>) => set({ [key]: { ...b, ...patch } });
+                return (
+                  <div key={key}>
+                    <p className="mb-2 mt-5 text-[12px] font-bold uppercase tracking-wide text-aqua-deep">Bank transfer · {title}</p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Bank name">
+                        <Input value={b.bank} placeholder={example} onChange={(e) => put({ bank: e.target.value })} />
+                      </Field>
+                      <Field label="Account name">
+                        <Input value={b.accountName} placeholder="e.g. Go Round" onChange={(e) => put({ accountName: e.target.value })} />
+                      </Field>
+                      <Field label="Account number">
+                        <Input inputMode="numeric" value={b.accountNumber} placeholder="Account number" onChange={(e) => put({ accountNumber: e.target.value })} />
+                      </Field>
+                      <Field label="Branch">
+                        <Input value={b.branch} placeholder="Optional" onChange={(e) => put({ branch: e.target.value })} />
+                      </Field>
+                      <Field label="Routing number">
+                        <Input inputMode="numeric" value={b.routing} placeholder="Optional" onChange={(e) => put({ routing: e.target.value })} />
+                      </Field>
+                      <Field label="SWIFT code">
+                        <Input value={b.swift ?? ""} placeholder="Optional" onChange={(e) => put({ swift: e.target.value.toUpperCase() })} />
+                      </Field>
+                    </div>
+                    {key === "sonali" && <p className="mt-2 text-[12px] text-muted">Customers also see the Sonali e-Wallet QR code with these details.</p>}
+                    {!b.accountNumber.trim() && (
+                      <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">
+                        No account number yet: customers who choose {title} are asked to message you on WhatsApp for the bank details.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </Card>
           </div>
 

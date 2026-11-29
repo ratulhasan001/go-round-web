@@ -190,7 +190,7 @@ function EditorForm({
   const ex: Extras = inv.extras ?? {
     enabled: false,
     payVia: "Cash",
-    payRate: shop.rates.pay.Cash,
+    payRate: shop.rates.pay.Cash ?? 0,
     courier: "None",
     courierRate: 0,
     manual: [],
@@ -667,7 +667,7 @@ function EditorForm({
                     <Label>Payment via</Label>
                     <div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
                       {PAYMENT_METHODS.map((m) => (
-                        <Chip key={m} active={ex.payVia === m} hint={rateHint(shop.rates.pay[m])} onClick={() => setEx({ payVia: m, payRate: shop.rates.pay[m] })}>
+                        <Chip key={m} active={ex.payVia === m} hint={rateHint(shop.rates.pay[m] ?? 0)} onClick={() => setEx({ payVia: m, payRate: shop.rates.pay[m] ?? 0 })}>
                           {m}
                         </Chip>
                       ))}

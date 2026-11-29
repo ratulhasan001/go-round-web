@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, Landmark, Loader2, Lock, Minus, Plus, ShoppingBag, TicketPercent, Trash2, X } from "lucide-react";
-import { deliveryFee, extraKg, needsTrxAtCheckout, splitPoliceStation, tk, waLink } from "@/lib/site";
+import { Clock, Loader2, Lock, Minus, Plus, ShoppingBag, TicketPercent, Trash2, X } from "lucide-react";
+import { deliveryFee, extraKg, needsTrxAtCheckout, payCharge, payChargeLabel, splitPoliceStation, tk, waLink } from "@/lib/site";
 import { POLICIES } from "@/lib/policies";
 import { couponAmount } from "@/lib/couponRules";
-import { DELIVERY_AREAS, type DeliveryArea, type OrderPayMethod } from "@/lib/types";
+import { DELIVERY_AREAS, type DeliveryArea, isWallet, type OrderPayMethod } from "@/lib/types";
 import { ProductImage } from "./ProductImage";
 import { lineItem, rememberOrder, useShop } from "./StoreContext";
 import { useFreshCart } from "./CartView";
-import { PaymentInfo } from "./PaymentInfo";
+import { PayMethodPicker, PaymentInfo } from "./PaymentInfo";
 import { WhatsAppIcon } from "./Icons";
 import { useSavedContact } from "./useSavedContact";
 import { Panel, SeaField, SeaInput, SeaTextarea, btn, cx } from "./ui";
@@ -79,7 +79,10 @@ export function CheckoutView() {
   const picked = s.zones.find((z) => z.id === f.zone);
   const { zone, fee, quote, extra } = deliveryFee(s, f.zone, subtotal, weight);
   const couponOff = coupon ? couponAmount(subtotal, picked && !quote ? fee : 0, coupon) : 0;
-  const total = Math.round((subtotal + (picked ? fee : 0) - couponOff) * 100) / 100;
+  const base = Math.round((subtotal + (picked ? fee : 0) - couponOff) * 100) / 100;
+  // bKash / Nagad add 2% of everything else; the server works it out the same way
+  const charge = payCharge(f.method, base);
+  const total = base + charge;
   const clearError = (k: string) => setErrors(({ [k]: _drop, ...rest }) => (void _drop, rest));
 
   if (!ready) return <div className="h-96 animate-pulse rounded-[28px] bg-sea-sand/50" />;
@@ -177,23 +180,6 @@ export function CheckoutView() {
     } else setErrors((x) => ({ ...x, coupon: b?.message ?? "Couldn't check the coupon. Please try again." }));
     setCouponBusy(false);
   };
-
-  const methodCard = (m: OrderPayMethod, icon: React.ReactNode, hint: string, brand?: string) => (
-    <label
-      className={cx(
-        "flex cursor-pointer items-center gap-3 rounded-2xl border bg-white p-4 transition",
-        f.method === m ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30",
-      )}
-    >
-      <input type="radio" name="method" value={m} checked={f.method === m} onChange={() => setF((x) => ({ ...x, method: m }))} className="sr-only" />
-      <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", brand ?? (f.method === m ? "bg-sea-ink text-white" : "bg-sea-sand text-sea-ink"))}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-[15px] font-extrabold">{m}</span>
-        <span className="block text-[12.5px] text-sea-muted">{hint}</span>
-      </span>
-      <span className={cx("ml-auto size-5 shrink-0 rounded-full border-2", f.method === m ? "border-[6px] border-sea-ink" : "border-sea-line")} />
-    </label>
-  );
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -349,25 +335,15 @@ export function CheckoutView() {
         <Panel>
           <h2 className="mb-5 font-serif text-[24px]">3. Payment</h2>
           {errors.method && <p className="mb-3 text-[13px] font-semibold text-red-600">{errors.method}</p>}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {methodCard(
-              "bKash",
-              // the bKash logo (public/pay/bkash.webp), so customers spot it at once
-              // eslint-disable-next-line @next/next/no-img-element -- a small fixed logo
-              <img src="/pay/bkash.webp" alt="" width={40} height={40} className="size-10 rounded-full" />,
-              "Send money from your bKash",
-              "overflow-hidden bg-white ring-1 ring-[#e2136e]/25",
-            )}
-            {methodCard("Bank Transfer", <Landmark className="size-5" />, "From any bank account or app")}
-          </div>
+          <PayMethodPicker value={f.method} onChange={(m) => setF((x) => ({ ...x, method: m }))} />
           <div className="mt-4">
             <PaymentInfo shop={shop} method={f.method} amount={total} />
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <SeaField label={f.method === "bKash" ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
-              <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={f.method === "bKash" ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
+            <SeaField label={isWallet(f.method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
+              <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={isWallet(f.method) ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
             </SeaField>
-            <SeaField label={f.method === "bKash" ? "Paid from (bKash number)" : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
+            <SeaField label={isWallet(f.method) ? `Paid from (${f.method} number)` : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
               <SeaInput id="c-sender" name="sender" value={f.sender} onChange={set("sender")} />
             </SeaField>
           </div>
@@ -462,6 +438,12 @@ export function CheckoutView() {
                   Coupon {coupon.code} · {coupon.label}
                 </dt>
                 <dd className="shrink-0 font-bold tabular-nums">{couponOff > 0 ? `− ${tk(couponOff)}` : coupon.freeDelivery && quote ? "Free delivery" : tk(0)}</dd>
+              </div>
+            )}
+            {charge > 0 && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-sea-body">{payChargeLabel(f.method)}</dt>
+                <dd className="shrink-0 font-bold tabular-nums">{tk(charge)}</dd>
               </div>
             )}
             <div className="mt-2 flex justify-between border-t border-sea-line pt-3 text-[18px]">

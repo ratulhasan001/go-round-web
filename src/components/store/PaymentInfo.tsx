@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { prettyPhone, tk, waLink, type PublicShop } from "@/lib/site";
-import type { OrderPayMethod } from "@/lib/types";
+import { PAY_CHARGE_PCT, bankFor, prettyPhone, tk, waLink, type PublicShop } from "@/lib/site";
+import { BANK_METHODS, WALLET_METHODS, isWallet, type OrderPayMethod } from "@/lib/types";
 import { WhatsAppIcon } from "./Icons";
+import { cx } from "./ui";
 
 export function CopyText({ text, label }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -26,11 +27,11 @@ export function CopyText({ text, label }: { text: string; label?: string }) {
   );
 }
 
-function Row({ k, v, copy }: { k: string; v: string; copy?: boolean }) {
+function Row({ k, v, copy }: { k: string; v?: string; copy?: boolean }) {
   if (!v) return null;
   return (
     <div className="flex items-center justify-between gap-3 py-2">
-      <span className="text-[13px] font-semibold text-sea-muted">{k}</span>
+      <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-sea-muted">{k}</span>
       <span className="flex items-center gap-2 text-right text-[14.5px] font-extrabold">
         <span className={copy ? "whitespace-nowrap" : undefined}>{v}</span> {copy && <CopyText text={v.replace(/^\+880 /, "0").replace(/[-\s]/g, "")} label={k} />}
       </span>
@@ -38,61 +39,162 @@ function Row({ k, v, copy }: { k: string; v: string; copy?: boolean }) {
   );
 }
 
-/** How to pay: the shop's bKash number or bank account, and the amount. */
+/** The real logos (public/pay/), cropped to the mark. "Bank Transfer" is from older orders: the BRAC Bank account. */
+const LOGO: Record<OrderPayMethod, string> = {
+  bKash: "/pay/bkash.webp",
+  Nagad: "/pay/nagad.svg",
+  "BRAC Bank": "/pay/brac-bank.webp",
+  "Sonali Bank": "/pay/sonali-bank.webp",
+  "Bank Transfer": "/pay/brac-bank.webp",
+};
+
+/** A payment method's logo on a white tile. */
+export function PayLogo({ method, className }: { method: OrderPayMethod; className?: string }) {
+  return (
+    <span className={cx("relative shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-sea-line", className ?? "h-10 w-16")}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed logo */}
+      <img src={LOGO[method]} alt="" className="absolute inset-1 size-[calc(100%-0.5rem)] object-contain" />
+    </span>
+  );
+}
+
+/** How the customer pays: internet banking (bKash, Nagad) or bank transfer (BRAC Bank, Sonali Bank), then which one. */
+export function PayMethodPicker({ value, onChange, name = "method" }: { value: OrderPayMethod; onChange: (m: OrderPayMethod) => void; name?: string }) {
+  const wallet = isWallet(value);
+  const groups = [
+    { on: wallet, label: "Internet banking", hint: `bKash or Nagad · send money · +${PAY_CHARGE_PCT}% charge`, list: WALLET_METHODS },
+    { on: !wallet, label: "Bank transfer", hint: "BRAC Bank or Sonali Bank", list: BANK_METHODS },
+  ];
+  const chosen = value === "Bank Transfer" ? "BRAC Bank" : value;
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="How to pay">
+        {groups.map((g) => (
+          <label
+            key={g.label}
+            className={cx("flex cursor-pointer items-center gap-3 rounded-2xl border bg-white p-4 transition", g.on ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30")}
+          >
+            <input type="radio" name={`${name}-group`} checked={g.on} onChange={() => !g.on && onChange(g.list[0])} className="sr-only" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold">{g.label}</span>
+              <span className="block text-[12.5px] text-sea-muted">{g.hint}</span>
+              <span className="mt-2 flex gap-1.5">
+                {g.list.map((m) => (
+                  <PayLogo key={m} method={m} className="h-9 w-[4.5rem]" />
+                ))}
+              </span>
+            </span>
+            <span className={cx("size-5 shrink-0 rounded-full border-2", g.on ? "border-[6px] border-sea-ink" : "border-sea-line")} />
+          </label>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={wallet ? "Internet banking" : "Bank"}>
+        {(wallet ? WALLET_METHODS : BANK_METHODS).map((m) => (
+          <label
+            key={m}
+            className={cx(
+              "flex cursor-pointer items-center gap-2.5 rounded-2xl border bg-white p-2.5 pr-3 transition",
+              chosen === m ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30",
+            )}
+          >
+            <input type="radio" name={name} value={m} checked={chosen === m} onChange={() => onChange(m)} className="sr-only" />
+            <PayLogo method={m} className="h-10 w-16 sm:w-20" />
+            <span className="min-w-0 flex-1 text-[14px] font-extrabold leading-tight">{m}</span>
+            <span className={cx("size-4 shrink-0 rounded-full border-2", chosen === m ? "border-[5px] border-sea-ink" : "border-sea-line")} />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A QR code to scan, shown large so it scans straight off the screen. */
+function Qr({ src, alt, caption, tone, small }: { src: string; alt: string; caption: React.ReactNode; tone: string; small?: boolean }) {
+  return (
+    <figure className={cx("mx-auto w-full", small ? "max-w-[220px]" : "max-w-[340px]")}>
+      <div className={cx("overflow-hidden rounded-2xl bg-white p-2 ring-1", tone)}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the shop's QR code */}
+        <img src={src} alt={alt} className="w-full object-contain" />
+      </div>
+      <figcaption className="mt-2 flex items-center justify-center gap-2 text-[12.5px] font-bold">{caption}</figcaption>
+    </figure>
+  );
+}
+
+const WALLET_TONE = {
+  bKash: { box: "bg-[#fdf0f5] ring-[#e2136e]/15", text: "text-[#b0105a]", line: "divide-[#e2136e]/10", qr: "ring-[#e2136e]/20" },
+  Nagad: { box: "bg-[#fff4ec] ring-[#f7941d]/25", text: "text-[#d2361c]", line: "divide-[#f7941d]/15", qr: "ring-[#f7941d]/25" },
+};
+
+/** How to pay: the bKash / Nagad number (send money) or the bank account, and the amount. */
 export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; method: OrderPayMethod; amount: number; code?: string }) {
-  const { bkash, bank, whatsapp } = shop.site;
-  if (method === "bKash")
+  const { bkash, whatsapp } = shop.site;
+  if (method === "bKash" || method === "Nagad") {
+    const t = WALLET_TONE[method];
+    // bKash and Nagad take money on the same number, by send money; only bKash has a QR code
+    const qr = method === "bKash" ? bkash.qr : undefined;
     return (
-      <div className="rounded-2xl bg-[#fdf0f5] p-4 ring-1 ring-[#e2136e]/15">
-        <p className="text-[13.5px] font-bold text-[#b0105a]">
-          {bkash.type === "Merchant" ? "Make a payment" : bkash.type === "Agent" ? "Cash out" : "Send money"} with bKash
+      <div className={cx("rounded-2xl p-4 ring-1", t.box)}>
+        <p className={cx("flex items-center gap-2.5 text-[14px] font-extrabold", t.text)}>
+          <PayLogo method={method} className="h-9 w-14" /> Send money with {method}
         </p>
-        <div className={bkash.qr ? "mt-2 grid gap-4 sm:grid-cols-[150px_1fr] sm:items-center" : undefined}>
-          {bkash.qr && (
-            <figure className="mx-auto w-[170px] sm:w-auto">
-              <a href={bkash.qr} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl bg-white p-2 ring-1 ring-[#e2136e]/20" aria-label="Open the bKash QR code">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the shop's uploaded QR code */}
-                <img src={bkash.qr} alt={`bKash QR code for ${prettyPhone(bkash.number)}`} className="aspect-square w-full object-contain" />
-              </a>
-              <figcaption className="mt-1.5 flex items-center justify-center gap-2 text-[11.5px] font-bold text-[#b0105a]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the Bangla QR mark (public/pay/bangla-qr.webp) */}
-                <img src="/pay/bangla-qr.webp" alt="Bangla QR" width={23} height={28} className="h-7 w-auto" />
-                Scan to pay
-              </figcaption>
-            </figure>
+        <div className={qr ? "mt-4 grid gap-4 sm:grid-cols-[320px_1fr] sm:items-center" : undefined}>
+          {qr && (
+            <Qr
+              src={qr}
+              alt={`bKash QR code for ${prettyPhone(bkash.number)}`}
+              tone={t.qr}
+              caption={
+                <span className={cx("flex items-center gap-2", t.text)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the Bangla QR mark (public/pay/bangla-qr.webp) */}
+                  <img src="/pay/bangla-qr.webp" alt="Bangla QR" width={33} height={40} className="h-10 w-auto" />
+                  Scan to pay
+                </span>
+              }
+            />
           )}
-          <div className="mt-1 divide-y divide-[#e2136e]/10">
-            <Row k={`bKash (${bkash.type})`} v={prettyPhone(bkash.number)} copy />
-            <Row k="Amount" v={tk(amount)} />
+          <div className={cx("mt-1 divide-y", t.line)}>
+            <Row k={`${method} number`} v={prettyPhone(bkash.number)} copy />
+            <Row k={`Amount (with ${PAY_CHARGE_PCT}% charge)`} v={tk(amount)} />
             {code && <Row k="Reference" v={code} copy />}
           </div>
         </div>
         <p className="mt-2 text-[12.5px] leading-relaxed text-sea-body">
-          {bkash.qr ? "Scan the QR code or send to the number above. " : ""}After paying, type the transaction ID (TrxID) from the bKash message below.
+          {qr ? "Scan the QR code or send money to the number above. " : "Send money to the number above. "}After paying, type the transaction ID (TrxID) from the {method} message below.
         </p>
       </div>
     );
-  const hasBank = bank.accountNumber.trim();
+  }
+
+  const bank = bankFor(shop.site, method);
+  const name = method === "Sonali Bank" ? "Sonali Bank" : "BRAC Bank";
+  const sonali = method === "Sonali Bank";
   return (
     <div className="rounded-2xl bg-sea-teal-soft p-4 ring-1 ring-sea-teal/15">
-      <p className="text-[13.5px] font-bold text-sea-teal">Bank transfer</p>
-      {hasBank ? (
+      <p className="flex items-center gap-2.5 text-[14px] font-extrabold text-sea-teal">
+        <PayLogo method={method} className="h-9 w-16" /> Bank transfer to {name}
+      </p>
+      {bank.accountNumber.trim() ? (
         <>
-          <div className="mt-1 divide-y divide-sea-teal/10">
-            <Row k="Bank" v={bank.bank} />
-            <Row k="Account name" v={bank.accountName} />
-            <Row k="Account no." v={bank.accountNumber} copy />
-            <Row k="Branch" v={bank.branch} />
-            <Row k="Routing no." v={bank.routing} copy />
-            <Row k="Amount" v={tk(amount)} />
-            {code && <Row k="Reference" v={code} copy />}
+          <div className={sonali ? "mt-4 grid gap-5 sm:grid-cols-[190px_1fr] sm:items-center" : undefined}>
+            {sonali && <Qr small src="/pay/sonali-qr.webp" alt={`Sonali e-Wallet QR code for ${bank.accountName}`} tone="ring-sea-teal/20" caption={<span className="text-sea-teal">Scan with Sonali e-Wallet</span>} />}
+            <div className="mt-1 divide-y divide-sea-teal/10">
+              <Row k="Bank" v={bank.bank} />
+              <Row k="Account name" v={bank.accountName} />
+              <Row k="Account no." v={bank.accountNumber} copy />
+              <Row k="Branch" v={bank.branch} />
+              <Row k="Routing no." v={bank.routing} copy />
+              <Row k="SWIFT code" v={bank.swift} copy />
+              <Row k="Amount" v={tk(amount)} />
+              {code && <Row k="Reference" v={code} copy />}
+            </div>
           </div>
           <p className="mt-2 text-[12.5px] leading-relaxed text-sea-body">After the transfer, type the transaction / reference number below.</p>
         </>
       ) : (
         <p className="mt-2 text-[13.5px] leading-relaxed text-sea-body">
-          Message us on WhatsApp for our bank details, then add the reference number to your order.{" "}
-          <a href={waLink(whatsapp, `Hi! Please send me your bank details${code ? ` for order ${code}` : ""}.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-sea-ink underline underline-offset-4">
+          Message us on WhatsApp for our {name} details, then add the reference number to your order.{" "}
+          <a href={waLink(whatsapp, `Hi! Please send me your ${name} details${code ? ` for order ${code}` : ""}.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-sea-ink underline underline-offset-4">
             <WhatsAppIcon className="size-4 text-wa" /> Ask on WhatsApp
           </a>
         </p>

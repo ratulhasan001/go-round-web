@@ -10,7 +10,9 @@
 @theme inline {
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   /* the admin panel wears the customer website's look (the Aquascape Editorial visiting card) */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  /* headings: Bricolage Grotesque, a bold, easy-to-read sans (was the Fraunces display serif - hard to read).
+     Receipts, letterheads and ID cards keep Fraunces (@font-face below) */
+  --font-display: var(--font-bricolage), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #113a2d;
   --color-body: #3d5249;
@@ -29,7 +31,7 @@
   --color-aqua-soft: #e3eff3;
 
   /* customer website - the Aquascape Editorial visiting card */
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-bricolage), var(--font-manrope), ui-sans-serif, system-ui, sans-serif; /* headings, see --font-display */
   --color-sea-cream: #ffffff; /* the store background: white (was the card's cream #f3efe6) */
   --color-sea-paper: #fbf9f4;
   --color-sea-sand: #e9e3d6;
@@ -57,9 +59,16 @@ body {
 }
 
 .font-display {
-  /* Fraunces ships at 400 and 600 only: anything bolder would be a smeared fake bold */
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* store headings (font-serif): bold unless a heading sets its own weight (utilities win over this base rule) */
+@layer base {
+  .font-serif {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* the visiting card's serif, used on the receipt and letterhead (same files the PDF embeds) */
@@ -1309,8 +1318,8 @@ input[type="number"] {
   margin-top: 0.6em;
 }
 .rich-desc h3 {
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-weight: 700;
   font-size: 1.3em;
   line-height: 1.2;
   color: var(--color-sea-ink);

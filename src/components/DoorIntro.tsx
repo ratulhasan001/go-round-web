@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 import { usePathname } from "next/navigation";
 import { Fish, Grass } from "./store/Art";
 import { isStorePath, type Area } from "@/lib/site";
@@ -51,8 +50,6 @@ export function DoorIntro({ area, logo, name }: { area: Area; logo: string; name
 }
 
 function Doors({ store, logo, name }: { store: boolean; logo: string; name: string }) {
-  // the line's serif, with the page, so it never shows in a fallback font (the store preloads it too)
-  for (const f of ["Fraunces-600", "Fraunces-Italic"]) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   const path = usePathname();
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<State>(null);

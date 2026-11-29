@@ -27,13 +27,14 @@ export function CopyText({ text, label }: { text: string; label?: string }) {
   );
 }
 
-function Row({ k, v, copy }: { k: string; v?: string; copy?: boolean }) {
+/** copy: a number (copied without spaces / dashes, +880 as 0) or "text" (copied as it is, e.g. a name). */
+function Row({ k, v, copy }: { k: string; v?: string; copy?: boolean | "text" }) {
   if (!v) return null;
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-sea-muted">{k}</span>
       <span className="flex items-center gap-2 text-right text-[14.5px] font-extrabold">
-        <span className={copy ? "whitespace-nowrap" : undefined}>{v}</span> {copy && <CopyText text={v.replace(/^\+880 /, "0").replace(/[-\s]/g, "")} label={k} />}
+        <span className={copy ? "whitespace-nowrap" : undefined}>{v}</span> {copy && <CopyText text={copy === "text" ? v.trim() : v.replace(/^\+880 /, "0").replace(/[-\s]/g, "")} label={k} />}
       </span>
     </div>
   );
@@ -180,7 +181,7 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
             {sonali && <Qr small src="/pay/sonali-qr.webp" alt={`Sonali e-Wallet QR code for ${bank.accountName}`} tone="ring-sea-teal/20" caption={<span className="text-sea-teal">Scan with Sonali e-Wallet</span>} />}
             <div className="mt-1 divide-y divide-sea-teal/10">
               <Row k="Bank" v={bank.bank} />
-              <Row k="Account name" v={bank.accountName} />
+              <Row k="Account name" v={bank.accountName} copy="text" />
               <Row k="Account no." v={bank.accountNumber} copy />
               <Row k="Branch" v={bank.branch} />
               <Row k="Routing no." v={bank.routing} copy />

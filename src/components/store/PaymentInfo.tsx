@@ -137,11 +137,11 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
     // bKash and Nagad take money on the same number, by send money; only bKash has a QR code
     const qr = method === "bKash" ? bkash.qr : undefined;
     return (
-      <div className={cx("rounded-2xl p-4 ring-1", t.box)}>
+      <div className={cx("@container rounded-2xl p-4 ring-1", t.box)}>
         <p className={cx("flex items-center gap-2.5 text-[14px] font-extrabold", t.text)}>
           <PayLogo method={method} className="h-9 w-14" /> Send money with {method}
         </p>
-        <div className={qr ? "mt-4 grid gap-4 sm:grid-cols-[320px_1fr] sm:items-center" : undefined}>
+        <div className={qr ? "mt-4 grid gap-4 @2xl:grid-cols-[300px_minmax(0,1fr)] @2xl:items-center" : undefined}>
           {qr && (
             <Qr
               src={qr}
@@ -173,13 +173,13 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
   const name = method === "Sonali Bank" ? "Sonali Bank" : "BRAC Bank";
   const sonali = method === "Sonali Bank";
   return (
-    <div className="rounded-2xl bg-sea-teal-soft p-4 ring-1 ring-sea-teal/15">
+    <div className="@container rounded-2xl bg-sea-teal-soft p-4 ring-1 ring-sea-teal/15">
       <p className="flex items-center gap-2.5 text-[14px] font-extrabold text-sea-teal">
         <PayLogo method={method} className="h-9 w-16" /> Bank transfer to {name}
       </p>
       {bank.accountNumber.trim() ? (
         <>
-          <div className={sonali ? "mt-4 grid gap-5 sm:grid-cols-[190px_1fr] sm:items-center" : undefined}>
+          <div className={sonali ? "mt-4 grid gap-5 @lg:grid-cols-[190px_minmax(0,1fr)] @lg:items-center" : undefined}>
             {sonali && <Qr small src="/pay/sonali-qr.webp" alt={`Sonali e-Wallet QR code for ${bank.accountName}`} tone="ring-sea-teal/20" caption={<span className="text-sea-teal">Scan with Sonali e-Wallet</span>} />}
             <div className="mt-1 divide-y divide-sea-teal/10">
               <Row k="Bank" v={bank.bank} />

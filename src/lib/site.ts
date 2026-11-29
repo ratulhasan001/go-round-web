@@ -704,7 +704,9 @@ export function repriceOrder<T extends Pick<Order, "total" | "payCharge" | "paym
 }
 
 /** The account a bank-transfer method pays into ("Bank Transfer", from older orders, was the BRAC Bank one). */
-export const bankFor = (s: SiteSettings, method: string) => (method === "Sonali Bank" ? s.sonali : s.bank);
+export const bankFor = (s: SiteSettings, method: string): BankAccount =>
+  // settings from before a bank was added (e.g. an older cached copy) fall back to its details
+  method === "Sonali Bank" ? { ...SONALI, ...s.sonali } : s.bank;
 
 /** Bank transfer with no bank details on the website: the customer has to ask for them first, so pays after ordering. */
 export const needsTrxAtCheckout = (s: SiteSettings, method: string) => isWallet(method) || !!bankFor(s, method).accountNumber.trim();

@@ -115,7 +115,7 @@ export function CartView() {
           <Link href={links.store("/checkout")} className={btn("primary", "lg", "mt-5 w-full")}>
             Checkout <ArrowRight className="size-4" />
           </Link>
-          <p className="mt-3 text-center text-[12.5px] text-sea-muted">Pay with bKash or bank transfer</p>
+          <p className="mt-3 text-center text-[12.5px] text-sea-muted">Pay with bKash, Nagad or bank transfer</p>
         </div>
       </aside>
     </div>

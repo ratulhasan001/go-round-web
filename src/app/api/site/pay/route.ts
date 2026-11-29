@@ -6,7 +6,7 @@ import { OrderError, addPayment, findOrder, orderView } from "@/lib/server/order
 
 export const dynamic = "force-dynamic";
 
-/** Public: the customer adds (or corrects) the bKash / bank transfer details of an order they already placed. */
+/** Public: the customer adds (or corrects) the bKash / Nagad / bank transfer details of an order they already placed. */
 export async function POST(req: Request) {
   if (!(await allow(`pay:${clientIp(req)}`, 20, 60))) return tooMany();
   if (!dbEnabled()) return NextResponse.json({ error: "offline" }, { status: 503 });

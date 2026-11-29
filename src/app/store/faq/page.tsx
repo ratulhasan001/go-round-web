@@ -8,7 +8,7 @@ import { PageHead, btn } from "@/components/store/ui";
 import { pageMetadata } from "@/lib/server/seo";
 
 export const generateMetadata = (): Promise<Metadata> =>
-  pageMetadata({ path: "/faq", title: "FAQ", description: "Answers about ordering from Go Round: bKash and bank payments, delivery inside and outside Dhaka, order status and returns." });
+  pageMetadata({ path: "/faq", title: "FAQ", description: "Answers about ordering from Go Round: bKash, Nagad and bank payments, delivery inside and outside Dhaka, order status and returns." });
 
 export default async function FaqPage() {
   const { shop } = await loadCatalog();

@@ -218,7 +218,7 @@ export function ProductDetail({ p, variant, rating }: { p: PublicProduct; varian
             </span>
           </li>
           <li className="flex gap-3">
-            <Wallet className="size-5 shrink-0 text-sea-teal" /> Pay with bKash or bank transfer
+            <Wallet className="size-5 shrink-0 text-sea-teal" /> Pay with bKash, Nagad or bank transfer
           </li>
           <li className="flex gap-3">
             <ShieldCheck className="size-5 shrink-0 text-sea-teal" /> Packed by hand and checked before it leaves us

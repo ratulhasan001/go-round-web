@@ -8,7 +8,7 @@ export const SHARE_IMAGE = { url: "/og.png", width: 1200, height: 630 };
 
 /** How the shop describes itself in search results when a page has nothing more specific to say. */
 export const shopDescription = (shop: PublicShop) =>
-  `${shop.tagline}. Importer and supplier of aquarium plants, fertilisers and accessories in Bangladesh - order online, pay with bKash or bank transfer.`;
+  `${shop.tagline}. Importer and supplier of aquarium plants, fertilisers and accessories in Bangladesh - order online, pay with bKash, Nagad or bank transfer.`;
 
 /**
  * What people type to find a shop like this one - the `keywords` tag. Google ignores it, but Bing (and through it Yahoo,
@@ -76,7 +76,7 @@ export function shopData(shop: PublicShop) {
         address: { "@type": "PostalAddress", addressCountry: "BD", ...(shop.address ? { addressLocality: shop.address.replace(/,?\s*Bangladesh\s*$/i, "") } : {}) },
         areaServed: { "@type": "Country", name: "Bangladesh" },
         currenciesAccepted: "BDT",
-        paymentAccepted: "bKash, Bank transfer",
+        paymentAccepted: "bKash, Nagad, Bank transfer",
         ...(facebook ? { sameAs: [facebook] } : {}),
       },
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: shop.name, url: `${SITE_URL}/`, inLanguage: "en", publisher: { "@id": `${SITE_URL}/#shop` } },

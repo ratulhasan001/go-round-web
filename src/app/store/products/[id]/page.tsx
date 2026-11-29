@@ -29,7 +29,7 @@ const summary = (p: PublicProduct) => {
   const sizes = p.variants.length > 1 ? ` Available in ${p.variants.map((v) => v.label).join(", ")}.` : "";
   const lead = `${cleanName(p.name)} price in Bangladesh: ${priceText(p)}${p.inStock === false ? " (out of stock)" : ""}.${sizes}`;
   const text = plainText(p.description).replace(/\s+/g, " ").trim();
-  const all = text ? `${lead} ${text}` : `${lead} Order online, pay with bKash or bank transfer.`;
+  const all = text ? `${lead} ${text}` : `${lead} Order online, pay with bKash, Nagad or bank transfer.`;
   return all.length > 160 ? `${all.slice(0, 157).replace(/\s+\S*$/, "")}...` : all;
 };
 

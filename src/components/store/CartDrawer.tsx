@@ -115,7 +115,7 @@ function Panel({ onClose }: { onClose: () => void }) {
               <span>Subtotal</span>
               <span className="font-extrabold tabular-nums">{tk(subtotal)}</span>
             </div>
-            <p className="mt-1 text-[12.5px] text-sea-muted">Delivery is added at checkout · pay with bKash or bank transfer</p>
+            <p className="mt-1 text-[12.5px] text-sea-muted">Delivery is added at checkout · pay with bKash, Nagad or bank transfer</p>
             <Link href={links.store("/checkout")} onClick={onClose} className={btn("primary", "lg", "mt-4 w-full")}>
               Checkout <ArrowRight className="size-4" />
             </Link>

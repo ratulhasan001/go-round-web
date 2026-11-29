@@ -34,13 +34,13 @@ export async function generateMetadata({ searchParams }: PageProps<"/store/produ
   const { products } = await loadCatalog();
   const cat = categoryOf(products, q);
   if (!cat)
-    return pageMetadata({ path: "/products", title: "Shop aquarium plants, fertilisers & accessories", description: `Shop ${products.length} aquarium plants, fertilisers, filters, lights and accessories in Bangladesh. Order online, pay with bKash or bank transfer, delivered anywhere in Bangladesh.` });
+    return pageMetadata({ path: "/products", title: "Shop aquarium plants, fertilisers & accessories", description: `Shop ${products.length} aquarium plants, fertilisers, filters, lights and accessories in Bangladesh. Order online, pay with bKash, Nagad or bank transfer, delivered anywhere in Bangladesh.` });
   const { name, list, path, from, brands } = cat;
   return pageMetadata({
     path,
     keywords: [name, `${name} price in Bangladesh`, `${name} for aquarium`, `buy ${name} online BD`, ...brands.slice(0, 6)],
     title: `${name} Price in Bangladesh`,
-    description: `${name} price in Bangladesh: ${list.length} product${list.length === 1 ? "" : "s"}${from ? ` from ${tk(from)}` : ""} at Go Round. Order online, pay with bKash or bank transfer.`,
+    description: `${name} price in Bangladesh: ${list.length} product${list.length === 1 ? "" : "s"}${from ? ` from ${tk(from)}` : ""} at Go Round. Order online, pay with bKash, Nagad or bank transfer.`,
   });
 }
 
@@ -56,7 +56,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/store/produ
           title={<>{cat.name}</>}
           intro={`${cat.name} for your aquarium, delivered anywhere in Bangladesh: ${cat.list.length} product${cat.list.length === 1 ? "" : "s"}${
             cat.brands.length ? ` from ${cat.brands.slice(0, 4).join(", ")}${cat.brands.length > 4 ? " and more" : ""}` : ""
-          }${cat.from ? `, priced from ${tk(cat.from)}` : ""}. Order online and pay by bKash or bank transfer.`}
+          }${cat.from ? `, priced from ${tk(cat.from)}` : ""}. Order online and pay by bKash, Nagad or bank transfer.`}
         />
       ) : (
         <PageHead eyebrow="The shop" title={<>Everything for a <em>planted tank</em></>} />

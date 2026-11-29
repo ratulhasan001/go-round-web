@@ -73,7 +73,7 @@ export function HomeView({ shop, products, reviews, links: L }: { shop: PublicSh
             <div className={`grid grid-cols-3 gap-2 sm:gap-3 ${first ? "-mt-20 sm:-mt-28" : "mt-14 sm:mt-20"}`}>
               {[
                 { icon: ShoppingBag, t: "Pick your product", d: "Add what you need to the cart - no account needed." },
-                { icon: Wallet, t: "Pay by bKash or bank", d: "Send the total and type in the transaction ID." },
+                { icon: Wallet, t: "Pay by bKash, Nagad or bank", d: "Send the total and type in the transaction ID." },
                 { icon: PackageCheck, t: "We pack & deliver", d: "Check Order status any time with your mobile number." },
               ].map((s, i) => (
                 <Reveal key={s.t} delay={i * 90} className="relative rounded-[18px] border border-sea-line bg-sea-paper/95 p-2.5 backdrop-blur sm:rounded-[24px] sm:p-5">

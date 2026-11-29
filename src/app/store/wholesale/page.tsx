@@ -24,7 +24,7 @@ Delivery area:`;
 const STEPS = [
   { icon: ClipboardList, t: "Send your list", d: "The items you need and how many of each - plants, fertilisers, filters, lights, anything in the shop." },
   { icon: MessageCircleMore, t: "Get your prices", d: "We reply with wholesale prices for your quantities, and the delivery charge to your area." },
-  { icon: Truck, t: "Pay and receive", d: "Pay by bKash or bank transfer, and we pack and send your order anywhere in Bangladesh." },
+  { icon: Truck, t: "Pay and receive", d: "Pay by bKash, Nagad or bank transfer, and we pack and send your order anywhere in Bangladesh." },
 ];
 
 const CARD = "flex h-full gap-4 rounded-[24px] border border-sea-line bg-sea-paper p-5";

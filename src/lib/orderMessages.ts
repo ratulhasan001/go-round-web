@@ -22,7 +22,7 @@ export const MESSAGE_FIELDS: { tag: string; what: string }[] = [
   { tag: "{total}", what: "order total" },
   { tag: "{coupon}", what: "coupon line (if used)" },
   { tag: "{trxid}", what: "transaction ID the customer sent" },
-  { tag: "{payment}", what: "how to pay (bKash number or bank details)" },
+  { tag: "{payment}", what: "how to pay (bKash / Nagad number or bank details)" },
   { tag: "{receipt}", what: "receipt number" },
   { tag: "{tracking}", what: "courier / tracking from the order" },
   { tag: "{link}", what: "order status link (opens their order directly)" },

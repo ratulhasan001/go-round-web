@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { amountInWords, computeTotals, lineAmount } from "@/lib/calc";
 import { bdToday, couponAmount, couponKey, couponLabel, websiteCouponProblem } from "@/lib/couponRules";
 import { isDiscounted, regularOf, withRegular, withUnitPrice } from "@/lib/productPrice";
-import { cardProduct, DEFAULT_ZONES, deliveryFee, extraKg, listedProduct, publicProduct, siteSettings } from "@/lib/site";
+import { bankFor, cardProduct, DEFAULT_ZONES, deliveryFee, extraKg, listedProduct, needsTrxAtCheckout, payCharge, publicProduct, repriceOrder, siteSettings } from "@/lib/site";
+import { invoiceFromOrder, withPayCharge } from "@/lib/orderReceipt";
 import { mergeOrder, mergeProduct } from "@/lib/server/orders";
 import type { CouponCode, Invoice, Order, Product, Shop } from "@/lib/types";
 
@@ -226,5 +227,79 @@ describe("saving from the admin panel", () => {
     expect(mergeProduct(server, panel)).toMatchObject({ stock: 2, stockAt: 200, price: 999 });
     expect(mergeProduct({ id: "p", stock: 0, stockAt: 300 } as Product, panel).inStock).toBe(false);
     expect(mergeProduct(server, { ...panel, stockAt: 300 } as Product).stock).toBe(5); // the panel's count is newer
+  });
+});
+
+describe("bKash / Nagad charge", () => {
+  const order = (over: Partial<Order> = {}) =>
+    ({
+      id: "o1",
+      code: "GR2345AB",
+      customer: { name: "Rahim", phone: "01712345678", address: "Dhaka" },
+      items: [{ productId: "p", name: "Super glue", price: 647, qty: 1 }],
+      subtotal: 647,
+      delivery: 100,
+      zone: "Inside Dhaka",
+      total: 762,
+      payCharge: 15,
+      payment: { method: "bKash", verified: true },
+      ...over,
+    }) as Order;
+
+  it("is 2% of the total, to the taka, for bKash and Nagad only", () => {
+    expect(payCharge("bKash", 747)).toBe(15); // 14.94
+    expect(payCharge("Nagad", 747)).toBe(15);
+    expect(payCharge("bKash", 2050)).toBe(41);
+    expect(payCharge("BRAC Bank", 747)).toBe(0);
+    expect(payCharge("Sonali Bank", 747)).toBe(0);
+    expect(payCharge("Bank Transfer", 747)).toBe(0); // older orders
+  });
+
+  it("follows the payment method and a new total", () => {
+    const bank = repriceOrder(order(), "Sonali Bank");
+    expect(bank.total).toBe(747);
+    expect(bank.payCharge).toBeUndefined();
+    expect(bank.payment.method).toBe("Sonali Bank");
+    expect(repriceOrder(bank, "Nagad")).toMatchObject({ total: 762, payCharge: 15 });
+    // the delivery charge set later on a "by location" order: the charge is on the new total
+    expect(repriceOrder(order(), "bKash", 847)).toMatchObject({ total: 864, payCharge: 17 });
+  });
+
+  it("goes on the receipt as its own line, so the receipt matches what was paid", () => {
+    const inv = invoiceFromOrder(order(), "GR-0009");
+    const t = computeTotals(inv);
+    expect(t.charges.map((c) => [c.label, c.amount])).toEqual([["bKash charge (2%)", 15]]);
+    expect(t.grandTotal).toBe(762);
+    expect(t.due).toBe(0);
+    // paid by bank in the end: the line goes
+    expect(computeTotals(withPayCharge(inv, repriceOrder(order(), "BRAC Bank"))).grandTotal).toBe(747);
+    // a bank order's receipt has no charge
+    expect(computeTotals(invoiceFromOrder(repriceOrder(order(), "Sonali Bank"), "GR-0010")).grandTotal).toBe(747);
+  });
+
+  it("keeps the customer's new method (and its charge) when the admin saves an older copy", () => {
+    const server = repriceOrder({ ...order(), payment: { method: "BRAC Bank", trxId: "REF1", submittedAt: 200 } } as Order, "BRAC Bank");
+    const panel = { ...order(), payment: { method: "bKash", trxId: "OLD", submittedAt: 100 } } as Order;
+    expect(mergeOrder(server, panel)).toMatchObject({ total: 747, payment: { method: "BRAC Bank", trxId: "REF1" } });
+  });
+});
+
+describe("bank accounts", () => {
+  const shop = (site: object) => ({ phone: "01309372143", site }) as unknown as Shop;
+
+  it("has the Sonali Bank details even when settings were saved before it, and BRAC's SWIFT code", () => {
+    const s = siteSettings(shop({ bank: { bank: "BRAC Bank PLC", accountName: "A", accountNumber: "1054682230001", branch: "", routing: "" } }));
+    expect(bankFor(s, "Sonali Bank")).toMatchObject({ accountNumber: "2721901006316", swift: "BSONBDDH" });
+    expect(bankFor(s, "BRAC Bank")).toMatchObject({ accountNumber: "1054682230001", swift: "BRAKBDDH" });
+    expect(bankFor(s, "Bank Transfer").accountNumber).toBe("1054682230001"); // older orders: the BRAC account
+    // a cached copy from before Sonali Bank existed
+    expect(bankFor({ ...s, sonali: undefined } as never, "Sonali Bank").accountNumber).toBe("2721901006316");
+  });
+
+  it("asks for the transaction ID at checkout unless the bank's details are missing", () => {
+    const s = siteSettings(shop({}));
+    expect(needsTrxAtCheckout(s, "Nagad")).toBe(true);
+    expect(needsTrxAtCheckout(s, "Sonali Bank")).toBe(true);
+    expect(needsTrxAtCheckout(s, "BRAC Bank")).toBe(false); // no BRAC account saved: they ask on WhatsApp first
   });
 });

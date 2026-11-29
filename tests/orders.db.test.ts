@@ -91,7 +91,8 @@ describe.skipIf(!url)("website orders in the database", () => {
     expect(first.weight).toBe(2.2); // 2 × 0.5 + 1.2 kg
     expect(first.delivery).toBe(160); // 110 + 2 started kg over the first × 25
     expect(first.coupon).toMatchObject({ code: "GR10-OFF", pct: 10, amount: 210 }); // 10% of 2100
-    expect(first.total).toBe(2050); // 2100 + 160 - 210
+    expect(first.payCharge).toBe(41); // paid by bKash: 2% of 2050, to the taka
+    expect(first.total).toBe(2091); // 2100 + 160 - 210 + 41
     expect(first.code).toMatch(/^GR[A-Z2-9]{6}$/);
   });
 

@@ -172,6 +172,7 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
   const bank = bankFor(shop.site, method);
   const name = method === "Sonali Bank" ? "Sonali Bank" : "BRAC Bank";
   const sonali = method === "Sonali Bank";
+  const qr = bank.qr?.trim();
   return (
     <div className="@container rounded-2xl bg-sea-teal-soft p-4 ring-1 ring-sea-teal/15">
       <p className="flex items-center gap-2.5 text-[14px] font-extrabold text-sea-teal">
@@ -179,8 +180,16 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
       </p>
       {bank.accountNumber.trim() ? (
         <>
-          <div className={sonali ? "mt-4 grid gap-5 @lg:grid-cols-[190px_minmax(0,1fr)] @lg:items-center" : undefined}>
-            {sonali && <Qr small src="/pay/sonali-qr.webp" alt={`Sonali e-Wallet QR code for ${bank.accountName}`} tone="ring-sea-teal/20" caption={<span className="text-sea-teal">Scan with Sonali e-Wallet</span>} />}
+          <div className={qr ? "mt-4 grid gap-5 @lg:grid-cols-[190px_minmax(0,1fr)] @lg:items-center" : undefined}>
+            {qr && (
+              <Qr
+                small
+                src={qr}
+                alt={`${sonali ? "Sonali e-Wallet" : name} QR code for ${bank.accountName}`}
+                tone="ring-sea-teal/20"
+                caption={<span className="text-sea-teal">{sonali ? "Scan with Sonali e-Wallet" : "Scan to pay"}</span>}
+              />
+            )}
             <div className="mt-1 divide-y divide-sea-teal/10">
               <Row k="Bank" v={bank.bank} />
               <Row k="Account name" v={bank.accountName} copy="text" />

@@ -174,6 +174,7 @@ const SONALI: BankAccount = {
   branch: "South Central Road Branch, Khulna",
   routing: "200472296",
   swift: "BSONBDDH",
+  qr: "/pay/sonali-qr.webp", // the Sonali e-Wallet QR, until another is uploaded (or it is removed) on the Website page
 };
 
 /** The website settings with defaults filled in from the shop profile. */

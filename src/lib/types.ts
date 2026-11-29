@@ -119,6 +119,7 @@ export interface BankAccount {
   branch: string;
   routing: string;
   swift?: string;
+  qr?: string; // QR code customers can scan to pay (e.g. Sonali e-Wallet); "" = none
 }
 
 export interface SiteSettings {
@@ -130,7 +131,7 @@ export interface SiteSettings {
   facebook: string; // Facebook page link
   bkash: { number: string; type: "Personal" | "Merchant" | "Agent"; qr?: string }; // qr: photo of the bKash QR code
   bank: BankAccount; // BRAC Bank
-  sonali: BankAccount; // Sonali Bank (its Sonali e-Wallet QR is public/pay/sonali-qr.webp)
+  sonali: BankAccount; // Sonali Bank (its e-Wallet QR starts as public/pay/sonali-qr.webp)
   zones: DeliveryZone[];
   freeDeliveryOver: number; // order subtotal from which delivery is free (0 = never)
   address: string; // where the shop is, as the website shows it

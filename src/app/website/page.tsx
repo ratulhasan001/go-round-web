@@ -231,7 +231,7 @@ export default function WebsitePage() {
                 <Input type="tel" inputMode="tel" value={s.bkash.number} placeholder="01XXXXXXXXX" onChange={(e) => set({ bkash: { ...s.bkash, number: e.target.value, type: "Personal" } })} />
               </Field>
               <p className="mt-1.5 text-[12px] text-muted">Customers send money to this number by bKash or Nagad. The QR code below is shown for bKash only.</p>
-              <BkashQr value={s.bkash.qr ?? ""} cloud={mode === "cloud"} onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, qr: qr || undefined } })} />
+              <PayQr title="bKash QR code" hint="Shown at checkout and on the order page, so customers can scan to pay." value={s.bkash.qr ?? ""} cloud={mode === "cloud"} onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, qr: qr || undefined } })} />
               {(
                 [
                   ["bank", "BRAC Bank", "e.g. BRAC Bank PLC"],
@@ -263,7 +263,15 @@ export default function WebsitePage() {
                         <Input value={b.swift ?? ""} placeholder="Optional" onChange={(e) => put({ swift: e.target.value.toUpperCase() })} />
                       </Field>
                     </div>
-                    {key === "sonali" && <p className="mt-2 text-[12px] text-muted">Customers also see the Sonali e-Wallet QR code with these details.</p>}
+                    <PayQr
+                      tone="aqua"
+                      title={key === "sonali" ? "Sonali e-Wallet QR code" : `${title} QR code`}
+                      hint={`Optional - shown with the ${title} details at checkout, so customers can scan to pay.`}
+                      value={b.qr ?? ""}
+                      cloud={mode === "cloud"}
+                      // the newest settings: an upload finishing late must not undo edits made meanwhile; "" keeps it removed
+                      onChange={(qr) => set({ [key]: { ...siteSettings(latest.current)[key], qr } })}
+                    />
                     {!b.accountNumber.trim() && (
                       <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">
                         No account number yet: customers who choose {title} are asked to message you on WhatsApp for the bank details.
@@ -458,26 +466,26 @@ function ZoneEditor({ zones, onChange }: { zones: DeliveryZone[]; onChange: (z: 
   );
 }
 
-/** Upload (or remove) the photo of the shop's bKash QR code. */
-function BkashQr({ value, cloud, onChange }: { value: string; cloud: boolean; onChange: (url: string) => void }) {
+/** Upload (or remove) a QR code customers scan to pay: bKash, or a bank's (e.g. Sonali e-Wallet). */
+function PayQr({ value, cloud, onChange, title, hint, tone = "pink" }: { value: string; cloud: boolean; onChange: (url: string) => void; title: string; hint: string; tone?: "pink" | "aqua" }) {
   const toast = useToast();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <div className="mt-4 flex items-center gap-4 rounded-2xl bg-pink-50/60 p-3 ring-1 ring-pink-100">
-      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-pink-100">
+    <div className={cx("mt-4 flex items-center gap-4 rounded-2xl p-3 ring-1", tone === "pink" ? "bg-pink-50/60 ring-pink-100" : "bg-aqua/10 ring-aqua/20")}>
+      <div className={cx("grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1", tone === "pink" ? "ring-pink-100" : "ring-aqua/20")}>
         {busy ? (
-          <Loader2 className="size-6 animate-spin text-pink-700" />
+          <Loader2 className={cx("size-6 animate-spin", tone === "pink" ? "text-pink-700" : "text-aqua-deep")} />
         ) : value ? (
           // eslint-disable-next-line @next/next/no-img-element -- uploaded QR code
-          <img src={value} alt="bKash QR code" className="size-full object-contain" />
+          <img src={value} alt={title} className="size-full object-contain" />
         ) : (
-          <QrCode className="size-8 text-pink-300" />
+          <QrCode className={cx("size-8", tone === "pink" ? "text-pink-300" : "text-aqua-deep/40")} />
         )}
       </div>
       <div className="min-w-0">
-        <p className="text-[14px] font-bold">bKash QR code</p>
-        <p className="text-[12px] text-muted">Shown at checkout and on the order page, so customers can scan to pay.</p>
+        <p className="text-[14px] font-bold">{title}</p>
+        <p className="text-[12px] text-muted">{hint}</p>
         <div className="mt-2 flex gap-2">
           <Button size="sm" onClick={() => ref.current?.click()} disabled={busy}>
             <ImagePlus className="size-3.5" /> {value ? "Change" : "Upload QR"}

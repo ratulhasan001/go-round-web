@@ -312,7 +312,10 @@ function NavTrack({ items, current }: { items: { href: string; label: string }[]
   );
 }
 
-/** The shop's notice: important updates scrolling along the top of every page, one headline per line. */
+/**
+ * The shop's notice: important updates scrolling along the top of every page, one headline per line. A deep red band
+ * with a "Live" label (a pulsing dot), headlines split by a small diamond, soft fading edges; hovering pauses it.
+ */
 function NewsTicker({ text }: { text: string }) {
   const items = text
     .split(/\n+/)
@@ -322,20 +325,29 @@ function NewsTicker({ text }: { text: string }) {
   const line = (hidden?: boolean) => (
     <span className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {items.map((t, i) => (
-        <span key={i} className="flex items-center whitespace-nowrap px-6">
-          <span className="mr-6 size-1.5 rounded-full bg-red-500" />
-          {t}
+        <span key={i} className="flex items-center whitespace-nowrap">
+          <span className="px-5 sm:px-7">{t}</span>
+          <span className="size-1.5 rotate-45 rounded-[1.5px] bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]" />
         </span>
       ))}
     </span>
   );
   return (
-    <div className="flex items-stretch border-b border-red-100 bg-white text-[13px] font-bold text-red-600" role="region" aria-label="News">
-      <span className="relative z-10 flex shrink-0 items-center gap-1.5 bg-red-600 px-3 py-2 text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-white">
-        <Megaphone className="size-3.5" /> News
+    <div
+      className="news-band relative flex h-9 items-stretch overflow-hidden bg-[linear-gradient(90deg,#9f1239,#dc2626_45%,#b91c1c)] text-[12.5px] font-bold text-white sm:h-10 sm:text-[13.5px]"
+      role="region"
+      aria-label="News"
+    >
+      <span className="relative z-10 flex shrink-0 items-center gap-2 bg-[#7f1d1d]/55 pl-3 pr-3.5 text-[11px] font-extrabold uppercase tracking-[0.16em] shadow-[8px_0_16px_-6px_rgba(127,29,29,0.8)] backdrop-blur-sm sm:pl-4 sm:pr-4">
+        <span className="relative flex size-2" aria-hidden>
+          <span className="absolute inset-0 animate-ping rounded-full bg-white/80" />
+          <span className="relative size-2 rounded-full bg-white" />
+        </span>
+        <Megaphone className="size-3.5 -rotate-12" />
+        <span className="max-[400px]:hidden">News</span>
       </span>
-      <div className="sea-ticker relative flex min-w-0 flex-1 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-24px),transparent)]">
-        <div className="sea-ticker-track flex w-max" style={{ "--ticker": `${Math.max(18, items.join(" ").length * 0.28)}s` } as React.CSSProperties}>
+      <div className="sea-ticker relative flex min-w-0 flex-1 items-center overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_28px,#000_calc(100%-40px),transparent)]">
+        <div className="sea-ticker-track flex w-max drop-shadow-[0_1px_0_rgba(127,29,29,0.35)]" style={{ "--ticker": `${Math.max(18, items.join(" ").length * 0.28)}s` } as React.CSSProperties}>
           {line()}
           {line(true)}
         </div>

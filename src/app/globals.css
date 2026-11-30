@@ -1297,6 +1297,26 @@ input[type="number"] {
 .sea-drawer-in {
   animation: sea-drawer-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+@keyframes sea-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.sea-fade-in {
+  animation: sea-fade-in 0.25s ease-out both;
+}
+/* the navbar's Shop button: a light sweep across it on hover */
+.nav-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.nav-cta:hover::after {
+  transform: translateX(120%);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sea-grass-layer,

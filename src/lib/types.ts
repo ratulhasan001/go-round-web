@@ -132,6 +132,7 @@ export interface SiteSettings {
   bkash: { number: string; type: "Personal" | "Merchant" | "Agent"; qr?: string }; // qr: photo of the bKash QR code
   bank: BankAccount; // BRAC Bank
   sonali: BankAccount; // Sonali Bank (its e-Wallet QR starts as public/pay/sonali-qr.webp)
+  payOff: OrderPayMethod[]; // payment methods switched off: customers see "not available at this moment" instead of the details
   zones: DeliveryZone[];
   freeDeliveryOver: number; // order subtotal from which delivery is free (0 = never)
   address: string; // where the shop is, as the website shows it

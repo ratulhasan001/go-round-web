@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { amountInWords, computeTotals, lineAmount } from "@/lib/calc";
 import { bdToday, couponAmount, couponKey, couponLabel, websiteCouponProblem } from "@/lib/couponRules";
 import { isDiscounted, regularOf, withRegular, withUnitPrice } from "@/lib/productPrice";
-import { bankFor, cardProduct, DEFAULT_ZONES, deliveryFee, extraKg, listedProduct, needsTrxAtCheckout, payCharge, publicProduct, repriceOrder, siteSettings } from "@/lib/site";
+import { bankFor, cardProduct, DEFAULT_ZONES, deliveryFee, extraKg, listedProduct, needsTrxAtCheckout, payCharge, payOn, publicProduct, repriceOrder, siteSettings } from "@/lib/site";
 import { invoiceFromOrder, withPayCharge } from "@/lib/orderReceipt";
 import { mergeOrder, mergeProduct } from "@/lib/server/orders";
 import type { CouponCode, Invoice, Order, Product, Shop } from "@/lib/types";
@@ -301,5 +301,21 @@ describe("bank accounts", () => {
     expect(needsTrxAtCheckout(s, "Nagad")).toBe(true);
     expect(needsTrxAtCheckout(s, "Sonali Bank")).toBe(true);
     expect(needsTrxAtCheckout(s, "BRAC Bank")).toBe(false); // no BRAC account saved: they ask on WhatsApp first
+  });
+});
+
+describe("payment methods switched on and off", () => {
+  const base = siteSettings({ phone: "01700000000" } as Shop);
+  it("are all on until the shop switches one off", () => {
+    expect(base.payOff).toEqual([]);
+    for (const m of ["bKash", "Nagad", "BRAC Bank", "Sonali Bank", "Bank Transfer"]) expect(payOn(base, m)).toBe(true);
+  });
+  it("a switched-off method is off (older Bank Transfer orders follow BRAC Bank)", () => {
+    const s = { ...base, payOff: ["Nagad" as const, "BRAC Bank" as const] };
+    expect(payOn(s, "Nagad")).toBe(false);
+    expect(payOn(s, "BRAC Bank")).toBe(false);
+    expect(payOn(s, "Bank Transfer")).toBe(false);
+    expect(payOn(s, "bKash")).toBe(true);
+    expect(payOn(s, "Sonali Bank")).toBe(true);
   });
 });

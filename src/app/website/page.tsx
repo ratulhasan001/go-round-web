@@ -226,6 +226,31 @@ export default function WebsitePage() {
             {/* payments */}
             <Card className="p-5 sm:p-6">
               <SectionTitle icon={<Landmark className="size-4" />} title="Payments" hint="Shown to customers at checkout and on the order tracking page" />
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-muted">Payment methods on the website</p>
+              <div className="mb-5 grid gap-2 sm:grid-cols-2">
+                {(["bKash", "Nagad", "BRAC Bank", "Sonali Bank"] as const).map((m) => {
+                  const on = !s.payOff.includes(m);
+                  return (
+                    <div key={m} className={cx("flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 ring-1", on ? "bg-white ring-line" : "bg-red-50 ring-red-100")}>
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-bold">{m}</span>
+                        <span className={cx("block text-[12px]", on ? "text-muted" : "font-semibold text-red-700")}>{on ? "Customers can pay this way" : "Off: customers see \"Sorry, not available at this moment\""}</span>
+                      </span>
+                      <Switch
+                        checked={on}
+                        label={`${m} payments`}
+                        onChange={(v) => {
+                          const off = siteSettings(latest.current).payOff.filter((x) => x !== m);
+                          set({ payOff: v ? off : [...off, m] });
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              {s.payOff.length >= 4 && (
+                <p className="-mt-3 mb-5 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">Every payment method is off: customers can&apos;t place an order on the website until you switch one on.</p>
+              )}
               <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-pink-700">Internet banking · bKash &amp; Nagad</p>
               <Field label="bKash / Nagad number (send money)">
                 <Input type="tel" inputMode="tel" value={s.bkash.number} placeholder="01XXXXXXXXX" onChange={(e) => set({ bkash: { ...s.bkash, number: e.target.value, type: "Personal" } })} />

@@ -398,7 +398,7 @@ function PaymentBlock({ order, phone, onChange }: { order: OrderView; phone?: st
               We couldn&apos;t find a payment with transaction ID {order.payment.trxId}. Please check the number in your {isWallet(order.payment.method) ? `${order.payment.method} message` : "bank app"} and send it again.
             </p>
           )}
-          <PayMethodPicker value={method} onChange={setMethod} name="pay-method" />
+          <PayMethodPicker site={shop.site} value={method} onChange={setMethod} name="pay-method" />
           <PaymentInfo shop={shop} method={method} amount={repriceOrder(order, method).total} code={order.code} />
           <div className="grid gap-4 sm:grid-cols-2">
             <SeaField label={isWallet(method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} error={err} htmlFor="p-trx">

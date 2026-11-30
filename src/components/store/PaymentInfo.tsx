@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { PAY_CHARGE_PCT, bankFor, prettyPhone, tk, waLink, type PublicShop } from "@/lib/site";
-import { BANK_METHODS, WALLET_METHODS, isWallet, type OrderPayMethod } from "@/lib/types";
+import { PAY_CHARGE_PCT, bankFor, payOn, prettyPhone, tk, waLink, type PublicShop } from "@/lib/site";
+import { BANK_METHODS, WALLET_METHODS, isWallet, type OrderPayMethod, type SiteSettings } from "@/lib/types";
 import { WhatsAppIcon } from "./Icons";
 import { cx } from "./ui";
 
@@ -61,51 +61,74 @@ export function PayLogo({ method, className }: { method: OrderPayMethod; classNa
   );
 }
 
-/** How the customer pays: internet banking (bKash, Nagad) or bank transfer (BRAC Bank, Sonali Bank), then which one. */
-export function PayMethodPicker({ value, onChange, name = "method" }: { value: OrderPayMethod; onChange: (m: OrderPayMethod) => void; name?: string }) {
+export const PAY_OFF_TEXT = "Sorry, not available at this moment";
+
+/** The first way to pay the shop has switched on (bKash when all are off: the server then turns the order down). */
+export const firstPayOn = (s: SiteSettings): OrderPayMethod => [...WALLET_METHODS, ...BANK_METHODS].find((m) => payOn(s, m)) ?? "bKash";
+
+/**
+ * How the customer pays: internet banking (bKash, Nagad) or bank transfer (BRAC Bank, Sonali Bank), then which one.
+ * A method the shop switched off stays listed, greyed out, saying it is not available - it can't be picked.
+ */
+export function PayMethodPicker({ site, value, onChange, name = "method" }: { site: SiteSettings; value: OrderPayMethod; onChange: (m: OrderPayMethod) => void; name?: string }) {
   const wallet = isWallet(value);
+  const on = (m: OrderPayMethod) => payOn(site, m);
   const groups = [
     { on: wallet, label: "Internet banking", hint: `bKash or Nagad · send money · +${PAY_CHARGE_PCT}% charge`, list: WALLET_METHODS },
     { on: !wallet, label: "Bank transfer", hint: "BRAC Bank or Sonali Bank", list: BANK_METHODS },
-  ];
+  ].map((g) => ({ ...g, open: g.list.filter(on) as OrderPayMethod[] }));
   const chosen = value === "Bank Transfer" ? "BRAC Bank" : value;
   return (
     <div className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="How to pay">
-        {groups.map((g) => (
-          <label
-            key={g.label}
-            className={cx("flex cursor-pointer items-center gap-3 rounded-2xl border bg-white p-4 transition", g.on ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30")}
-          >
-            <input type="radio" name={`${name}-group`} checked={g.on} onChange={() => !g.on && onChange(g.list[0])} className="sr-only" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-extrabold">{g.label}</span>
-              <span className="block text-[12.5px] text-sea-muted">{g.hint}</span>
-              <span className="mt-2 flex gap-1.5">
-                {g.list.map((m) => (
-                  <PayLogo key={m} method={m} className="h-9 w-[4.5rem]" />
-                ))}
+        {groups.map((g) => {
+          const off = !g.open.length;
+          return (
+            <label
+              key={g.label}
+              className={cx(
+                "flex items-center gap-3 rounded-2xl border bg-white p-4 transition",
+                off ? "cursor-not-allowed border-sea-line opacity-60" : "cursor-pointer",
+                !off && (g.on ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30"),
+              )}
+            >
+              <input type="radio" name={`${name}-group`} checked={g.on} disabled={off} onChange={() => !g.on && !off && onChange(g.open[0])} className="sr-only" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold">{g.label}</span>
+                <span className={cx("block text-[12.5px]", off ? "font-semibold text-red-600" : "text-sea-muted")}>{off ? PAY_OFF_TEXT : g.hint}</span>
+                <span className="mt-2 flex gap-1.5">
+                  {g.list.map((m) => (
+                    <PayLogo key={m} method={m} className={cx("h-9 w-[4.5rem]", !on(m) && "grayscale")} />
+                  ))}
+                </span>
               </span>
-            </span>
-            <span className={cx("size-5 shrink-0 rounded-full border-2", g.on ? "border-[6px] border-sea-ink" : "border-sea-line")} />
-          </label>
-        ))}
+              <span className={cx("size-5 shrink-0 rounded-full border-2", g.on && !off ? "border-[6px] border-sea-ink" : "border-sea-line")} />
+            </label>
+          );
+        })}
       </div>
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={wallet ? "Internet banking" : "Bank"}>
-        {(wallet ? WALLET_METHODS : BANK_METHODS).map((m) => (
-          <label
-            key={m}
-            className={cx(
-              "flex cursor-pointer items-center gap-2.5 rounded-2xl border bg-white p-2.5 pr-3 transition",
-              chosen === m ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30",
-            )}
-          >
-            <input type="radio" name={name} value={m} checked={chosen === m} onChange={() => onChange(m)} className="sr-only" />
-            <PayLogo method={m} className="h-10 w-16 sm:w-20" />
-            <span className="min-w-0 flex-1 text-[14px] font-extrabold leading-tight">{m}</span>
-            <span className={cx("size-4 shrink-0 rounded-full border-2", chosen === m ? "border-[5px] border-sea-ink" : "border-sea-line")} />
-          </label>
-        ))}
+        {(wallet ? WALLET_METHODS : BANK_METHODS).map((m) => {
+          const off = !on(m);
+          return (
+            <label
+              key={m}
+              className={cx(
+                "flex items-center gap-2.5 rounded-2xl border bg-white p-2.5 pr-3 transition",
+                off ? "cursor-not-allowed border-sea-line opacity-60" : "cursor-pointer",
+                !off && (chosen === m ? "border-sea-ink ring-2 ring-sea-ink/10" : "border-sea-line hover:border-sea-ink/30"),
+              )}
+            >
+              <input type="radio" name={name} value={m} checked={chosen === m} disabled={off} onChange={() => onChange(m)} className="sr-only" />
+              <PayLogo method={m} className={cx("h-10 w-16 sm:w-20", off && "grayscale")} />
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block text-[14px] font-extrabold">{m}</span>
+                {off && <span className="block text-[11.5px] font-semibold text-red-600">{PAY_OFF_TEXT}</span>}
+              </span>
+              <span className={cx("size-4 shrink-0 rounded-full border-2", chosen === m && !off ? "border-[5px] border-sea-ink" : "border-sea-line")} />
+            </label>
+          );
+        })}
       </div>
     </div>
   );
@@ -132,6 +155,16 @@ const WALLET_TONE = {
 /** How to pay: the bKash / Nagad number (send money) or the bank account, and the amount. */
 export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; method: OrderPayMethod; amount: number; code?: string }) {
   const { bkash, whatsapp } = shop.site;
+  // switched off by the shop: no number, account or QR - just that it isn't available now
+  if (!payOn(shop.site, method))
+    return (
+      <div className="rounded-2xl bg-red-50 p-4 ring-1 ring-red-100">
+        <p className="flex items-center gap-2.5 text-[14px] font-extrabold text-red-700">
+          <PayLogo method={method} className="h-9 w-14 grayscale" /> {method === "Bank Transfer" ? "BRAC Bank" : method}
+        </p>
+        <p className="mt-2 text-[13.5px] font-semibold leading-relaxed text-red-700">{PAY_OFF_TEXT}. Please choose another way to pay.</p>
+      </div>
+    );
   if (method === "bKash" || method === "Nagad") {
     const t = WALLET_TONE[method];
     // bKash and Nagad take money on the same number, by send money; only bKash has a QR code

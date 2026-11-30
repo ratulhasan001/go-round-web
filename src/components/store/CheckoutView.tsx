@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Clock, Loader2, Lock, Minus, Plus, ShoppingBag, TicketPercent, Trash2, X } from "lucide-react";
-import { deliveryFee, extraKg, needsTrxAtCheckout, payCharge, payChargeLabel, splitPoliceStation, tk, waLink } from "@/lib/site";
+import { deliveryFee, extraKg, needsTrxAtCheckout, payCharge, payChargeLabel, payOn, splitPoliceStation, tk, waLink } from "@/lib/site";
 import { POLICIES } from "@/lib/policies";
 import { couponAmount } from "@/lib/couponRules";
 import { DELIVERY_AREAS, type DeliveryArea, isWallet, type OrderPayMethod } from "@/lib/types";
 import { ProductImage } from "./ProductImage";
 import { lineItem, rememberOrder, useShop } from "./StoreContext";
 import { useFreshCart } from "./CartView";
-import { PayMethodPicker, PaymentInfo } from "./PaymentInfo";
+import { PayMethodPicker, PaymentInfo, firstPayOn } from "./PaymentInfo";
 import { WhatsAppIcon } from "./Icons";
 import { useSavedContact } from "./useSavedContact";
 import { Panel, SeaField, SeaInput, SeaTextarea, btn, cx } from "./ui";
@@ -80,8 +80,11 @@ export function CheckoutView() {
   const { zone, fee, quote, extra } = deliveryFee(s, f.zone, subtotal, weight);
   const couponOff = coupon ? couponAmount(subtotal, picked && !quote ? fee : 0, coupon) : 0;
   const base = Math.round((subtotal + (picked ? fee : 0) - couponOff) * 100) / 100;
+  // a method the shop has switched off can't be used: the first one still on takes its place
+  const method = payOn(s, f.method) ? f.method : firstPayOn(s);
+  const payable = payOn(s, method); // false only when every method is switched off
   // bKash / Nagad add 2% of everything else; the server works it out the same way
-  const charge = payCharge(f.method, base);
+  const charge = payCharge(method, base);
   const total = base + charge;
   const clearError = (k: string) => setErrors(({ [k]: _drop, ...rest }) => (void _drop, rest));
 
@@ -112,10 +115,10 @@ export function CheckoutView() {
       </Panel>
     );
 
-  const trxNeeded = needsTrxAtCheckout(s, f.method);
+  const trxNeeded = needsTrxAtCheckout(s, method);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !payable) return;
     const missing: Record<string, string> = {};
     if (!f.ps.trim()) missing.ps = "Please enter your police station (thana).";
     if (!picked) missing.zone = areas.length && !area ? "Please choose inside or outside Dhaka." : "Please choose a delivery service.";
@@ -137,7 +140,7 @@ export function CheckoutView() {
       const res = await fetch("/api/site/orders", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...f, accept, coupon: coupon?.code ?? "", password: !me && makeAccount ? f.password : "", items: lines.map(lineItem) }),
+        body: JSON.stringify({ ...f, method, accept, coupon: coupon?.code ?? "", password: !me && makeAccount ? f.password : "", items: lines.map(lineItem) }),
       });
       const b = await res.json().catch(() => ({}));
       if (res.ok && b.order) {
@@ -335,7 +338,7 @@ export function CheckoutView() {
         <Panel>
           <h2 className="mb-5 font-serif text-[24px]">3. Payment</h2>
           {errors.method && <p className="mb-3 text-[13px] font-semibold text-red-600">{errors.method}</p>}
-          <PayMethodPicker value={f.method} onChange={(m) => setF((x) => ({ ...x, method: m }))} />
+          <PayMethodPicker value={method} onChange={(m) => setF((x) => ({ ...x, method: m }))} site={s} />
           {/* the amount to pay needs the delivery charge, so the payment details wait for the delivery choice */}
           {!picked ? (
             <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 sm:flex-row sm:items-center">
@@ -352,13 +355,15 @@ export function CheckoutView() {
           ) : (
             <>
             <div className="mt-4">
-              <PaymentInfo shop={shop} method={f.method} amount={total} />
+              <PaymentInfo shop={shop} method={method} amount={total} />
             </div>
+            {payable && (
+            <>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <SeaField label={isWallet(f.method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
-                <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={isWallet(f.method) ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
+              <SeaField label={isWallet(method) ? "Transaction ID (TrxID)" : "Transaction / reference no."} hint={trxNeeded ? "required" : "add it after you pay"} error={errors.trxId} htmlFor="c-trx">
+                <SeaInput id="c-trx" name="trxId" autoCapitalize="characters" placeholder={isWallet(method) ? "e.g. 9KL7XQ2M4P" : ""} value={f.trxId} onChange={set("trxId")} invalid={!!errors.trxId} />
               </SeaField>
-              <SeaField label={isWallet(f.method) ? `Paid from (${f.method} number)` : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
+              <SeaField label={isWallet(method) ? `Paid from (${method} number)` : "Paid from (account name)"} hint="optional" htmlFor="c-sender">
                 <SeaInput id="c-sender" name="sender" value={f.sender} onChange={set("sender")} />
               </SeaField>
             </div>
@@ -374,6 +379,8 @@ export function CheckoutView() {
                 </li>
               ))}
             </ol>
+            </>
+            )}
             </>
           )}
         </Panel>
@@ -459,7 +466,7 @@ export function CheckoutView() {
             )}
             {charge > 0 && (
               <div className="flex justify-between gap-3">
-                <dt className="text-sea-body">{payChargeLabel(f.method)}</dt>
+                <dt className="text-sea-body">{payChargeLabel(method)}</dt>
                 <dd className="shrink-0 font-bold tabular-nums">{tk(charge)}</dd>
               </div>
             )}
@@ -546,8 +553,8 @@ export function CheckoutView() {
               {problem}
             </p>
           )}
-          <button type="submit" disabled={busy} className={btn("primary", "lg", "mt-5 w-full")}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} {picked ? `Place order · ${tk(total)}` : "Choose delivery to continue"}
+          <button type="submit" disabled={busy || !payable} className={btn("primary", "lg", "mt-5 w-full")}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} {!payable ? "Payment not available at this moment" : picked ? `Place order · ${tk(total)}` : "Choose delivery to continue"}
           </button>
           <p className="mt-3 text-center text-[12px] leading-relaxed text-sea-muted">We approve your payment by hand, then your receipt is ready to download.</p>
         </div>

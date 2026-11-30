@@ -384,6 +384,7 @@ export function siteSettings(shop: Shop): SiteSettings {
     // BRAC Bank's SWIFT code, until one is typed on the Website page (the account was saved before SWIFT was asked)
     bank: { bank: "", accountName: "", accountNumber: "", branch: "", routing: "", swift: /brac/i.test(s?.bank?.bank ?? "") ? BRAC_SWIFT : "", ...s?.bank },
     sonali: { ...SONALI, ...s?.sonali },
+    payOff: s?.payOff ?? [],
     // zones saved before couriers were listed give way to the courier rate sheet
     zones: s?.zones?.some((x) => x.area) ? s.zones : DEFAULT_ZONES,
     freeDeliveryOver: s?.freeDeliveryOver ?? 0,
@@ -711,6 +712,9 @@ export function repriceOrder<T extends Pick<Order, "total" | "payCharge" | "paym
 export const bankFor = (s: SiteSettings, method: string): BankAccount =>
   // settings from before a bank was added (e.g. an older cached copy) fall back to its details
   method === "Sonali Bank" ? { ...SONALI, ...s.sonali } : s.bank;
+
+/** Whether customers can pay this way now ("Bank Transfer", from older orders, is the BRAC Bank account). */
+export const payOn = (s: SiteSettings, method: string) => !(s.payOff ?? []).includes((method === "Bank Transfer" ? "BRAC Bank" : method) as OrderPayMethod);
 
 /** Bank transfer with no bank details on the website: the customer has to ask for them first, so pays after ordering. */
 export const needsTrxAtCheckout = (s: SiteSettings, method: string) => isWallet(method) || !!bankFor(s, method).accountNumber.trim();

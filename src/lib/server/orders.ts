@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 import { randomBytes, randomUUID } from "node:crypto";
 import { clean, normPhone, phoneKey } from "@/lib/phone";
-import { cleanCode, deliveryFee, makeOrderCode, needsTrxAtCheckout, onSite, payCharge, repriceOrder, siteSettings, splitPoliceStation, thumb, withPoliceStation } from "@/lib/site";
+import { cleanCode, deliveryFee, makeOrderCode, needsTrxAtCheckout, onSite, payCharge, payOn, repriceOrder, siteSettings, splitPoliceStation, thumb, withPoliceStation } from "@/lib/site";
 import { ORDER_PAY_METHODS, type CouponCode, type Invoice, type Order, type OrderItem, type OrderPayMethod, type Product, type ProductVariant } from "@/lib/types";
 import { findVariant, hasVariants, sellable, variantName, withVariants } from "@/lib/variants";
 import { db } from "./db";
@@ -61,6 +61,7 @@ export async function placeOrder(body: Record<string, unknown>, accountId: strin
   if (!method) errors.method = "Please choose how you will pay.";
   const shop = await loadShop();
   const settings = siteSettings(shop);
+  if (method && !payOn(settings, method)) errors.method = `Sorry, ${method} is not available at this moment. Please choose another way to pay.`;
   // payments are checked by hand, so the order needs the transaction id to approve it (unless the customer has to ask for our bank details first)
   if (method && !trxId && needsTrxAtCheckout(settings, method)) errors.trxId = "Please pay first, then type the transaction ID here.";
   if (Object.keys(errors).length) throw new OrderError(422, { error: "invalid", fields: errors });
@@ -256,6 +257,9 @@ export async function addPayment(order: Order, body: Record<string, unknown>) {
   const { method, trxId, sender } = readPayment(body);
   if (!trxId) throw new OrderError(422, { error: "invalid", fields: { trxId: "Please enter the transaction ID." } });
   if (order.status === "cancelled" || order.payment.verified) throw new OrderError(409, { error: "locked", message: "This order's payment can't be changed any more." });
+  // a method switched off can't be newly picked (the order's own method still takes a payment already made that way)
+  if (method && method !== order.payment.method && !payOn(siteSettings(await loadShop()), method))
+    throw new OrderError(422, { error: "invalid", fields: { trxId: `Sorry, ${method} is not available at this moment. Please choose another way to pay.` } });
   // paying another way changes the bKash / Nagad charge, and so the total
   const priced = repriceOrder(order, method ?? order.payment.method);
   const next: Order = {

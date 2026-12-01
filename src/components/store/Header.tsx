@@ -174,29 +174,29 @@ export function Header() {
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="sea-fade-in absolute inset-0 bg-sea-ink/35 backdrop-blur-[3px]" aria-label="Close menu" onClick={() => setOpen(false)} />
           <div className="sea-drawer-in absolute inset-y-2 right-2 flex w-[min(88vw,380px)] flex-col overflow-hidden rounded-[30px] bg-white shadow-2xl ring-1 ring-sea-ink/5">
-            <div className="relative overflow-hidden bg-[linear-gradient(140deg,var(--color-sea-ink),var(--color-sea-moss))] px-5 pb-5 pt-4 text-white">
+            <div className="relative overflow-hidden border-b border-sea-line/70 bg-[linear-gradient(180deg,#ffffff,var(--color-sea-paper))] px-5 pb-5 pt-4 text-sea-ink">
               <div className="flex items-center justify-between">
                 <span className="flex min-w-0 items-center gap-2.5">
                   {shop.logo && (
                     // eslint-disable-next-line @next/next/no-img-element -- shop logo
-                    <img src={shop.logo} alt="" className="size-10 shrink-0 rounded-full bg-white object-contain ring-2 ring-white/30" />
+                    <img src={shop.logo} alt="" className="size-10 shrink-0 rounded-full bg-white object-contain ring-1 ring-sea-line" />
                   )}
                   <span className="min-w-0">
                     <span className="block truncate font-serif text-[20px] font-bold leading-tight">{shop.name}</span>
-                    {shop.tagline && <span className="block truncate text-[11.5px] font-semibold text-white/65">{shop.tagline}</span>}
+                    {shop.tagline && <span className="block truncate text-[11.5px] font-semibold text-sea-muted">{shop.tagline}</span>}
                   </span>
                 </span>
-                <button onClick={() => setOpen(false)} className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 transition hover:bg-white/20" aria-label="Close menu">
+                <button onClick={() => setOpen(false)} className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-sea-ink ring-1 ring-sea-line transition hover:ring-sea-ink/30" aria-label="Close menu">
                   <X className="size-5" />
                 </button>
               </div>
-              <Link href={links.store("/products")} className="mt-4 flex h-12 items-center justify-between rounded-2xl bg-white/10 px-4 text-[14.5px] font-bold ring-1 ring-white/15 transition hover:bg-white/15">
+              <Link href={links.store("/products")} className="mt-4 flex h-12 items-center justify-between rounded-full bg-white px-4 text-[14.5px] font-semibold text-sea-muted ring-1 ring-sea-line transition hover:ring-sea-ink/30">
                 <span className="flex items-center gap-2.5">
-                  <Search className="size-[18px] text-sea-sprout" /> Search plants, CO2, lights…
+                  <Search className="size-[18px] text-sea-ink" /> Search plants, CO2, lights…
                 </span>
-                <ChevronRight className="size-4 text-white/60" />
+                <ChevronRight className="size-4 text-sea-muted/60" />
               </Link>
-              <Grass blades={36} seed={5} height={46} still className="pointer-events-none absolute -bottom-1 right-0 w-48 opacity-25" />
+              <Grass blades={36} seed={5} height={46} still className="pointer-events-none absolute -bottom-1 right-0 w-48 opacity-20" />
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3">

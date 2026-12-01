@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { tk, type CardProduct } from "@/lib/site";
+import { soldText, tk, type CardProduct } from "@/lib/site";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./StoreContext";
 import { productPath } from "@/lib/seo";
@@ -37,6 +37,7 @@ export function ProductCard({ p }: { p: CardProduct }) {
             {p.unit && <span className="text-[12.5px] font-semibold text-sea-muted"> / {p.unit}</span>}
             {p.regularPrice > 0 && <s className="ml-1.5 text-[12.5px] font-semibold text-sea-muted">{tk(p.regularPrice)}</s>}
           </p>
+          {p.sold > 0 && <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-sea-muted">{soldText(p.sold)}</p>}
         </div>
         {p.options > 0 && p.inStock ? (
           // sold in variants: the customer picks one on the product page

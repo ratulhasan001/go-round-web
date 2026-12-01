@@ -283,6 +283,8 @@ export interface Product {
   specification?: string; // HTML, like the description
   stock?: number; // quantity in stock (missing = not counted)
   stockAt?: number; // when stock was last set (admin edit or a website order) - the newer count wins when copies meet
+  sold?: number; // units sold, shown on the website and the admin panel: website orders and receipts add to it, the admin can set it (missing = 0)
+  soldAt?: number; // when sold last changed - the newer count wins when copies meet, like stockAt
   weight?: number; // kg, for the delivery charge
   warranty?: string; // "" / missing = no warranty, otherwise the seller's warranty, e.g. "6 months"
   onSite?: boolean; // missing means shown on the website

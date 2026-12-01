@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Minus, Plus, ShieldCheck, Truck, Wallet } from "lucide-react";
+import { BadgeCheck, Minus, Plus, ShieldCheck, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { richHtml, tk, waLink, type PublicProduct, type PublicVariant } from "@/lib/site";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./StoreContext";
@@ -116,6 +116,12 @@ export function ProductDetail({ p, variant, rating }: { p: PublicProduct; varian
             </>
           )}
         </p>
+        {p.sold > 0 && (
+          <p className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-sea-paper px-3 py-1 text-[13px] font-bold text-sea-body ring-1 ring-sea-line/70" title={`${p.sold.toLocaleString("en-US")} units sold`}>
+            <ShoppingBag className="size-3.5 text-sea-leaf" />
+            Units sold: <span className="tabular-nums text-sea-ink">{p.sold.toLocaleString("en-US")}</span>
+          </p>
+        )}
 
         {p.variants.length > 0 && (
           <fieldset className="mt-6">

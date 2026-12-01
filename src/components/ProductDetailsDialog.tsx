@@ -253,6 +253,21 @@ export function ProductDetailsDialog({ productId, onClose }: { productId: string
 
         {/* prices, stock, weight, warranty */}
         <div className={cx(section, "grid gap-4 sm:grid-cols-2")}>
+          <label className="block sm:col-span-2">
+            <Label hint="shown on the website as “Units sold” · website orders and receipts add to it">Units sold</Label>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              className="sm:max-w-[calc(50%-0.5rem)]"
+              value={p.sold ?? ""}
+              placeholder="0"
+              onChange={(e) => {
+                const v = num(e.target.value);
+                update({ sold: v ? Math.floor(v) : undefined, soldAt: Date.now() });
+              }}
+            />
+          </label>
           {variants ? (
             <p className="flex items-center gap-1.5 text-[12.5px] text-muted sm:col-span-2">
               <Info className="size-3.5 shrink-0" /> Prices, stock and weight are set for each variant below.

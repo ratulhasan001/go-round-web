@@ -353,6 +353,9 @@ export function mergeProducts(
     weight: undefined,
     images,
     featured: products.some((p) => p.featured) || undefined,
+    // units sold: every merged product's together
+    sold: products.reduce((n, p) => n + (p.sold ?? 0), 0) || undefined,
+    soldAt: products.some((p) => p.sold) ? now : undefined,
     onSite: products.some((p) => p.onSite !== false) ? undefined : false,
     updatedAt: now,
   };

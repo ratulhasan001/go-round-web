@@ -2,7 +2,7 @@ import type postgres from "postgres";
 import { NextResponse, after } from "next/server";
 import { adminAuthed } from "@/lib/server/auth";
 import { KINDS, type Kind, db, dbEnabled, ensureSchema } from "@/lib/server/db";
-import { couponForOrderChange, mergeOrder, mergeProduct, stockForOrderChange } from "@/lib/server/orders";
+import { couponForOrderChange, mergeOrder, mergeProduct, soldForInvoiceChange, stockForOrderChange } from "@/lib/server/orders";
 import { syncAccount } from "@/lib/server/customers";
 import { refreshCatalog } from "@/lib/server/catalog";
 import { refreshReviews } from "@/lib/server/reviews";
@@ -51,6 +51,10 @@ export async function POST(req: Request) {
             const [cur] = await tx<{ data: Order }[]>`select data from gr_docs where kind = 'order' and id = ${c.id} for update`;
             await stockForOrderChange(tx, cur?.data, null);
             await couponForOrderChange(tx, cur?.data, null);
+          } else if (c.kind === "invoice") {
+            // a deleted receipt takes its units off the products' sold counts
+            const [cur] = await tx<{ data: Invoice }[]>`select data from gr_docs where kind = 'invoice' and id = ${c.id} for update`;
+            await soldForInvoiceChange(tx, cur?.data, null);
           }
           await tx`delete from gr_docs where kind = ${c.kind} and id = ${c.id}`;
         } else if (c.kind === "order") {
@@ -74,6 +78,9 @@ export async function POST(req: Request) {
             await tx`update gr_docs set data = jsonb_set(data, '{usedInvoice}', to_jsonb(${number}::text)), updated_at = now() where kind = 'coupon' and data->>'usedInvoiceId' = ${c.id}`;
           }
           const data = { ...inv, number };
+          // a new or edited receipt adds (or takes off) its units on the products' sold counts
+          const [cur] = await tx<{ data: Invoice }[]>`select data from gr_docs where kind = 'invoice' and id = ${c.id} for update`;
+          await soldForInvoiceChange(tx, cur?.data, data);
           await tx`
             insert into gr_docs (kind, id, data) values ('invoice', ${c.id}, ${tx.json(data as never)})
             on conflict (kind, id) do update set data = excluded.data, updated_at = now()`;
@@ -102,7 +109,7 @@ export async function POST(req: Request) {
     });
     // the website's cached catalogue and reviews: products and settings show at once, and orders move stock
     const kinds = new Set((changes as Change[]).map((c) => c.kind));
-    if (kinds.has("product") || kinds.has("shop") || kinds.has("order")) refreshCatalog();
+    if (kinds.has("product") || kinds.has("shop") || kinds.has("order") || kinds.has("invoice")) refreshCatalog(); // receipts move units sold
     if (kinds.has("review")) refreshReviews();
     // products added or changed on the website: tell Bing & co. now rather than waiting for their crawlers
     const shown = (changes as Change[]).filter((c) => c.kind === "product" && c.data && onSite(c.data as unknown as Product)).map((c) => productPath(c.data as unknown as Product));

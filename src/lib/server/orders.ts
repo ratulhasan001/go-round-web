@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { clean, normPhone, phoneKey } from "@/lib/phone";
 import { cleanCode, deliveryFee, makeOrderCode, needsTrxAtCheckout, onSite, payCharge, payOn, repriceOrder, siteSettings, splitPoliceStation, thumb, withPoliceStation } from "@/lib/site";
 import { ORDER_PAY_METHODS, type CouponCode, type Invoice, type Order, type OrderItem, type OrderPayMethod, type Product, type ProductVariant } from "@/lib/types";
-import { findVariant, hasVariants, sellable, variantName, withVariants } from "@/lib/variants";
+import { findVariant, hasVariants, saleNames, sellable, variantName, withVariants } from "@/lib/variants";
 import { db } from "./db";
 import { loadShop } from "./catalog";
 import { syncAccount, upsertCustomer } from "./customers";
@@ -309,6 +309,7 @@ type Tx = postgres.TransactionSql | postgres.Sql;
 /**
  * Moves counted stock for an order's items: -1 takes them (an order placed or brought back), +1 puts them back (an
  * order cancelled or deleted). Rows are locked, only stock changes, and products without a count are left alone.
+ * The product's units sold move the other way (every product, counted stock or not).
  */
 export async function adjustStock(tx: Tx, items: { productId: string; variantId?: string; qty: number }[], sign: 1 | -1) {
   const ids = [...new Set(items.map((i) => i.productId))];
@@ -321,6 +322,7 @@ export async function adjustStock(tx: Tx, items: { productId: string; variantId?
   };
   for (const { data: p } of rows) {
     const mine = items.filter((i) => i.productId === p.id);
+    const total = mine.reduce((s, i) => s + i.qty, 0);
     let next: Product | null = null;
     if (hasVariants(p)) {
       // each variant's own count moves (items ordered before the product had variants move the variant that kept its id)
@@ -333,9 +335,52 @@ export async function adjustStock(tx: Tx, items: { productId: string; variantId?
       });
       if (changed) next = { ...p, ...withVariants(p, variants), updatedAt: at };
     } else if (typeof p.stock === "number") {
-      next = { ...moved(p, mine.reduce((s, i) => s + i.qty, 0)), updatedAt: at };
+      next = { ...moved(p, total), updatedAt: at };
+    }
+    if (total) {
+      const sold = Math.max(0, (p.sold ?? 0) - sign * total);
+      next = { ...(next ?? p), sold: sold || undefined, soldAt: at, updatedAt: at };
     }
     if (next) await tx`update gr_docs set data = ${tx.json(next as never)}, updated_at = now() where kind = 'product' and id = ${p.id}`;
+  }
+}
+
+/**
+ * Units sold follow the receipts made in the admin panel: a new receipt adds its lines' quantities to the products they
+ * name (by product or variant name, as "Best selling" matches them), an edit adds or takes the difference, a deleted
+ * receipt takes them back. Receipts made from a website order are skipped: the order counted them when it was placed.
+ */
+export async function soldForInvoiceChange(tx: Tx, before: Invoice | undefined, after: Invoice | null) {
+  const units = (inv: Invoice | null | undefined) => {
+    const m = new Map<string, number>();
+    if (!inv || inv.orderId) return m;
+    for (const it of inv.items ?? []) {
+      const key = String(it.description ?? "").trim().toLowerCase();
+      const qty = Math.max(0, Math.floor(Number(it.qty) || 0));
+      if (key && qty) m.set(key, (m.get(key) ?? 0) + qty);
+    }
+    return m;
+  };
+  const was = units(before);
+  const now = units(after);
+  const delta = new Map<string, number>();
+  for (const k of new Set([...was.keys(), ...now.keys()])) {
+    const d = (now.get(k) ?? 0) - (was.get(k) ?? 0);
+    if (d) delta.set(k, d);
+  }
+  if (!delta.size) return;
+  const names = [...delta.keys()];
+  const rows = await tx<{ data: Product }[]>`
+    select data from gr_docs where kind = 'product' and (lower(trim(data->>'name')) = any(${names})
+      or jsonb_array_length(coalesce(data->'variants', '[]'::jsonb)) > 0)
+    for update`;
+  const at = Date.now();
+  for (const { data: p } of rows) {
+    const d = [...new Set(saleNames(p).map((n) => n.trim().toLowerCase()))].reduce((s, n) => s + (delta.get(n) ?? 0), 0);
+    if (!d) continue;
+    const sold = Math.max(0, (p.sold ?? 0) + d);
+    const next: Product = { ...p, sold: sold || undefined, soldAt: at, updatedAt: at };
+    await tx`update gr_docs set data = ${tx.json(next as never)}, updated_at = now() where kind = 'product' and id = ${p.id}`;
   }
 }
 
@@ -387,10 +432,17 @@ export async function couponForOrderChange(tx: Tx, before: Order | undefined, af
 
 /**
  * A product saved from the admin panel keeps the stock count the server has when that count is newer (a website
- * order took stock after the panel loaded): an edit to the price or photos must not bring old stock back.
+ * order took stock after the panel loaded): an edit to the price or photos must not bring old stock back. The units
+ * sold count works the same way.
  */
 export function mergeProduct(server: Product | undefined, incoming: Product): Product {
   if (!server) return incoming;
+  const merged = mergeStock(server, incoming);
+  if ((server.soldAt ?? 0) <= (incoming.soldAt ?? 0)) return merged;
+  return { ...merged, sold: server.sold, soldAt: server.soldAt };
+}
+
+function mergeStock(server: Product, incoming: Product): Product {
   const newer = (a: { stock?: number; stockAt?: number }, b: { stockAt?: number }) => typeof a.stock === "number" && (a.stockAt ?? 0) > (b.stockAt ?? 0);
   // a product sold in variants: the same, for each variant's count
   if (hasVariants(incoming)) {

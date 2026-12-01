@@ -187,6 +187,29 @@ export default function ProductsPage() {
         },
         { key: "inStock", label: "Status", type: "toggle", on: "In stock", off: "Out of stock", width: "minmax(120px,150px)" },
         {
+          key: "sold",
+          label: "Sold",
+          type: "custom",
+          width: "minmax(72px,96px)",
+          // units sold, shown on the website: website orders and receipts add to it, and it can be set here
+          render: (p, update) => (
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder="0"
+              aria-label="Units sold"
+              title={`Units sold, shown on the website${units(p) ? ` · on receipts: ${units(p)}` : ""}`}
+              className="text-right font-semibold tabular-nums"
+              value={p.sold ?? ""}
+              onChange={(e) => {
+                const v = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                update({ sold: v || undefined, soldAt: Date.now() });
+              }}
+            />
+          ),
+        },
+        {
           key: "purchasePrice",
           label: "Purchase price (BDT)",
           type: "custom",

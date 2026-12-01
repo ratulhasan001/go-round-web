@@ -434,6 +434,7 @@ export interface PublicProduct {
   variants: PublicVariant[]; // the sizes or amounts customers pick from, smallest first ([] = sold as one)
   options: number; // how many variants (0 = none): a card then links to the product page to pick one
   priceTo: number; // the highest variant price (= price without variants): cards show "From" when it's higher
+  sold: number; // units sold (0 = none yet, not shown)
 }
 
 /** One size or amount of a product, as the website shows it. */
@@ -453,6 +454,9 @@ export interface PublicVariant {
 export const onSite = (p: Product) => p.onSite !== false && !!p.name.trim() && (hasVariants(p) ? p.variants.some(sellable) : p.price > 0);
 
 const counted = (n: number | undefined) => (typeof n === "number" ? Math.max(0, Math.floor(n)) : null);
+
+/** "12 sold", "1.2k sold": a product's units sold, short enough for a card. */
+export const soldText = (n: number) => `${n >= 1000 ? `${(Math.floor(n / 100) / 10).toString()}k` : n.toLocaleString("en-US")} sold`;
 
 export const publicProduct = (p: Product): PublicProduct => {
   const variants = sortVariants((p.variants ?? []).filter(sellable)).map(
@@ -494,6 +498,7 @@ export const publicProduct = (p: Product): PublicProduct => {
     variants,
     options: variants.length,
     priceTo: variants.length ? Math.max(...variants.map((v) => v.price)) : p.price,
+    sold: counted(p.sold) ?? 0,
   };
 };
 
@@ -503,7 +508,7 @@ export const publicProduct = (p: Product): PublicProduct => {
  */
 export type CardProduct = Pick<
   PublicProduct,
-  "id" | "name" | "price" | "unit" | "inStock" | "images" | "category" | "subcategory" | "subsubcategory" | "brand" | "regularPrice" | "stock" | "weight" | "featured" | "options" | "priceTo"
+  "id" | "name" | "price" | "unit" | "inStock" | "images" | "category" | "subcategory" | "subsubcategory" | "brand" | "regularPrice" | "stock" | "weight" | "featured" | "options" | "priceTo" | "sold"
 >;
 
 export const cardProduct = (p: PublicProduct): CardProduct => ({
@@ -523,6 +528,7 @@ export const cardProduct = (p: PublicProduct): CardProduct => ({
   featured: p.featured,
   options: p.options,
   priceTo: p.priceTo,
+  sold: p.sold,
 });
 
 /** A product in the shop's list: its card, plus what the search box looks through (the description as plain text). */

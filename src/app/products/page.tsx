@@ -188,6 +188,7 @@ export default function ProductsPage() {
         { key: "inStock", label: "Status", type: "toggle", on: "In stock", off: "Out of stock", width: "minmax(120px,150px)" },
         {
           key: "sold",
+          align: "right",
           label: "Sold",
           type: "custom",
           width: "minmax(72px,96px)",
@@ -211,6 +212,7 @@ export default function ProductsPage() {
         },
         {
           key: "purchasePrice",
+          align: "right",
           label: "Purchase price (BDT)",
           type: "custom",
           width: "minmax(146px,210px)",
@@ -229,6 +231,7 @@ export default function ProductsPage() {
         },
         {
           key: "regularPrice",
+          align: "right",
           label: "Regular price (BDT)",
           type: "custom",
           width: "minmax(92px,150px)",
@@ -242,6 +245,7 @@ export default function ProductsPage() {
         },
         {
           key: "price",
+          align: "right",
           label: "Unit price (BDT)",
           type: "custom",
           width: "minmax(92px,150px)",

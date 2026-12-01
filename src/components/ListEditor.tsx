@@ -442,10 +442,10 @@ export function ListEditor<T extends { id: string }>({
 
         <div className={L.scroll}>
         <div className={L.inner} style={{ "--table-min": tableMin } as React.CSSProperties}>
-        <div className={cx("hidden gap-3 px-4 pt-3 text-[11.5px] font-semibold uppercase tracking-wide text-muted", L.head)} style={{ gridTemplateColumns: grid }}>
+        <div className={cx("hidden gap-2 px-4 pt-3 text-[11.5px] font-semibold uppercase tracking-wide text-muted", L.head)} style={{ gridTemplateColumns: grid }}>
           {lead && <span />}
           {columns.map((c) => (
-            <span key={c.key} className={cx(c.align === "right" && "text-right")}>
+            <span key={c.key} className={cx(c.align === "right" && "pr-[13px] text-right")}>
               {c.label}
             </span>
           ))}

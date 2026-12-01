@@ -167,8 +167,8 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
     );
   if (method === "bKash" || method === "Nagad") {
     const t = WALLET_TONE[method];
-    // bKash and Nagad take money on the same number, by send money; only bKash has a QR code
-    const qr = method === "bKash" ? bkash.qr : undefined;
+    // bKash and Nagad take money on the same number, by send money; each has its own QR code
+    const qr = (method === "bKash" ? bkash.qr : bkash.nagadQr)?.trim();
     return (
       <div className={cx("@container rounded-2xl p-4 ring-1", t.box)}>
         <p className={cx("flex items-center gap-2.5 text-[14px] font-extrabold", t.text)}>
@@ -178,7 +178,7 @@ export function PaymentInfo({ shop, method, amount, code }: { shop: PublicShop; 
           {qr && (
             <Qr
               src={qr}
-              alt={`bKash QR code for ${prettyPhone(bkash.number)}`}
+              alt={`${method} QR code for ${prettyPhone(bkash.number)}`}
               tone={t.qr}
               caption={
                 <span className={cx("flex items-center gap-2", t.text)}>

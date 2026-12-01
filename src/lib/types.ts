@@ -129,7 +129,7 @@ export interface SiteSettings {
   openingHours: string; // e.g. "7:00 AM to 7:00 PM Daily", one line per row
   whatsapp: string; // WhatsApp number customers message
   facebook: string; // Facebook page link
-  bkash: { number: string; type: "Personal" | "Merchant" | "Agent"; qr?: string }; // qr: photo of the bKash QR code
+  bkash: { number: string; type: "Personal" | "Merchant" | "Agent"; qr?: string; nagadQr?: string }; // qr / nagadQr: photos of the bKash / Nagad QR codes
   bank: BankAccount; // BRAC Bank
   sonali: BankAccount; // Sonali Bank (its e-Wallet QR starts as public/pay/sonali-qr.webp)
   payOff: OrderPayMethod[]; // payment methods switched off: customers see "not available at this moment" instead of the details

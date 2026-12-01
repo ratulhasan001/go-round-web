@@ -255,8 +255,16 @@ export default function WebsitePage() {
               <Field label="bKash / Nagad number (send money)">
                 <Input type="tel" inputMode="tel" value={s.bkash.number} placeholder="01XXXXXXXXX" onChange={(e) => set({ bkash: { ...s.bkash, number: e.target.value, type: "Personal" } })} />
               </Field>
-              <p className="mt-1.5 text-[12px] text-muted">Customers send money to this number by bKash or Nagad. The QR code below is shown for bKash only.</p>
-              <PayQr title="bKash QR code" hint="Shown at checkout and on the order page, so customers can scan to pay." value={s.bkash.qr ?? ""} cloud={mode === "cloud"} onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, qr: qr || undefined } })} />
+              <p className="mt-1.5 text-[12px] text-muted">Customers send money to this number by bKash or Nagad. Each has its own QR code below.</p>
+              <PayQr title="bKash QR code" hint="Shown with bKash at checkout and on the order page, so customers can scan to pay." value={s.bkash.qr ?? ""} cloud={mode === "cloud"} onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, qr: qr || undefined } })} />
+              <PayQr
+                tone="orange"
+                title="Nagad QR code"
+                hint="Shown with Nagad at checkout and on the order page, so customers can scan to pay."
+                value={s.bkash.nagadQr ?? ""}
+                cloud={mode === "cloud"}
+                onChange={(qr) => set({ bkash: { ...siteSettings(latest.current).bkash, nagadQr: qr || undefined } })}
+              />
               {(
                 [
                   ["bank", "BRAC Bank", "e.g. BRAC Bank PLC"],
@@ -491,21 +499,28 @@ function ZoneEditor({ zones, onChange }: { zones: DeliveryZone[]; onChange: (z: 
   );
 }
 
-/** Upload (or remove) a QR code customers scan to pay: bKash, or a bank's (e.g. Sonali e-Wallet). */
-function PayQr({ value, cloud, onChange, title, hint, tone = "pink" }: { value: string; cloud: boolean; onChange: (url: string) => void; title: string; hint: string; tone?: "pink" | "aqua" }) {
+const QR_TONE = {
+  pink: { box: "bg-pink-50/60 ring-pink-100", frame: "ring-pink-100", icon: "text-pink-300", spin: "text-pink-700" },
+  orange: { box: "bg-orange-50/70 ring-orange-100", frame: "ring-orange-100", icon: "text-orange-300", spin: "text-orange-700" },
+  aqua: { box: "bg-aqua/10 ring-aqua/20", frame: "ring-aqua/20", icon: "text-aqua-deep/40", spin: "text-aqua-deep" },
+};
+
+/** Upload (or remove) a QR code customers scan to pay: bKash, Nagad, or a bank's (e.g. Sonali e-Wallet). */
+function PayQr({ value, cloud, onChange, title, hint, tone = "pink" }: { value: string; cloud: boolean; onChange: (url: string) => void; title: string; hint: string; tone?: keyof typeof QR_TONE }) {
+  const t = QR_TONE[tone];
   const toast = useToast();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <div className={cx("mt-4 flex items-center gap-4 rounded-2xl p-3 ring-1", tone === "pink" ? "bg-pink-50/60 ring-pink-100" : "bg-aqua/10 ring-aqua/20")}>
-      <div className={cx("grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1", tone === "pink" ? "ring-pink-100" : "ring-aqua/20")}>
+    <div className={cx("mt-4 flex items-center gap-4 rounded-2xl p-3 ring-1", t.box)}>
+      <div className={cx("grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1", t.frame)}>
         {busy ? (
-          <Loader2 className={cx("size-6 animate-spin", tone === "pink" ? "text-pink-700" : "text-aqua-deep")} />
+          <Loader2 className={cx("size-6 animate-spin", t.spin)} />
         ) : value ? (
           // eslint-disable-next-line @next/next/no-img-element -- uploaded QR code
           <img src={value} alt={title} className="size-full object-contain" />
         ) : (
-          <QrCode className={cx("size-8", tone === "pink" ? "text-pink-300" : "text-aqua-deep/40")} />
+          <QrCode className={cx("size-8", t.icon)} />
         )}
       </div>
       <div className="min-w-0">

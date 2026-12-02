@@ -41,6 +41,7 @@ const rememberCount = (key: string, n: number) => {
 
 const SORTS = [
   { key: "new", label: "Newest" },
+  { key: "best", label: "Best selling" },
   { key: "low", label: "Price: low to high" },
   { key: "high", label: "Price: high to low" },
   { key: "az", label: "Name A–Z" },
@@ -112,7 +113,8 @@ export function ShopBrowser({ products }: { products: ListedProduct[] }) {
         words.every((w) => `${p.name} ${p.brand} ${p.sku} ${p.category} ${p.subcategory} ${p.subsubcategory} ${p.text}`.toLowerCase().includes(w)),
     );
     const byName = (a: ListedProduct, b: ListedProduct) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
-    if (sort === "low") list.sort((a, b) => a.price - b.price || byName(a, b));
+    if (sort === "best") list.sort((a, b) => b.sold - a.sold || byName(a, b));
+    else if (sort === "low") list.sort((a, b) => a.price - b.price || byName(a, b));
     else if (sort === "high") list.sort((a, b) => b.price - a.price || byName(a, b));
     else if (sort === "az") list.sort(byName);
     // sold-out items go last, whatever the order

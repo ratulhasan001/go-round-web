@@ -197,8 +197,8 @@ export const HOME_SECTIONS: { id: HomeSectionId; label: string; hint: string }[]
   { id: "partners", label: "Our partners", hint: "Partner logos" },
   { id: "experience", label: "Work experience", hint: "Logos of places you have worked" },
   { id: "reviews", label: "Customer reviews", hint: "The newest approved reviews" },
-  { id: "aquarium", label: "Our little aquarium", hint: "The illustrated planted tank" },
   { id: "about", label: "About us teaser", hint: "Dark box linking to About us" },
+  { id: "aquarium", label: "Our little aquarium", hint: "The illustrated planted tank" },
 ];
 
 /** The looks a home page text box can take. */
@@ -278,7 +278,7 @@ export function heroShowcase<P extends CardProduct>(products: P[], sc: HeroShowc
  * follows by default; every text box has exactly one place in the order (new ones at the top).
  */
 /** Saved home page orders older than this get the one-time moves in homeSettings(). */
-const HOME_LAYOUT_VERSION = 1;
+const HOME_LAYOUT_VERSION = 2;
 
 function homeSettings(h?: Partial<HomeSettings>): HomeSettings {
   // version 1: How it works moves from under the big title to right after Hand-picked products (the shop asked, 2026-11-27)
@@ -287,6 +287,11 @@ function homeSettings(h?: Partial<HomeSettings>): HomeSettings {
     const steps = h.sections.find((x) => x.id === "steps");
     const at = list.findIndex((x) => x.id === "products");
     if (steps && at >= 0) h = { ...h, sections: [...list.slice(0, at + 1), steps, ...list.slice(at + 1)] };
+  }
+  // version 2: the aquarium moves to the very end - after the About us teaser, just above the footer (the shop asked, 2026-12-02)
+  if (h?.sections && (h.layoutVersion ?? 0) < 2) {
+    const tank = h.sections.find((x) => x.id === "aquarium");
+    if (tank) h = { ...h, sections: [...h.sections.filter((x) => x.id !== "aquarium"), tank] };
   }
   const blocks = (h?.blocks ?? []).filter((b) => b && typeof b.id === "string");
   const known = new Set<string>([...HOME_SECTIONS.map((x) => x.id), ...blocks.map((b) => blockKey(b.id))]);

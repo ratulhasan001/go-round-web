@@ -62,8 +62,24 @@ export const POLICIES: Policy[] = [
     sections: [
       { h: "1. Acceptance of Terms", p: ["By accessing or using the Service, you agree to be bound by these Terms. If you disagree with any part of the terms, then you may not access the Service."] },
       { h: "2. Accounts", p: ["When you create an account with us, you must provide accurate and complete information. You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account."] },
-      { h: "3. Product Information", p: ["We make every effort to display as accurately as possible the colors, features, specifications, and details of the products available on our website. However, we do not guarantee that the colors, features, specifications, and details of the products will be accurate, complete, reliable, current, or free of other errors."] },
-      { h: "4. Pricing and Payment", p: ["Prices for products are subject to change without notice. We reserve the right at any time to modify or discontinue the Service (or any part or content thereof) without notice at any time. We shall not be liable to you or to any third-party for any modification, price change, suspension, or discontinuance of the Service."] },
+      {
+        h: "3. Product Information",
+        p: [
+          "We strive to provide accurate descriptions and images of our products. However, please note that:",
+          "Chinese Origin: All products offered on our website are sourced from China.",
+          "No Warranty: We do not provide any warranty, express or implied, on any of the products sold through our website. This includes, but is not limited to, warranties of merchantability, fitness for a particular purpose, or non-infringement.",
+          "Variations: There may be slight variations in color, size, and appearance between the product images on our website and the actual products due to manufacturing processes and differences in display settings.",
+        ],
+      },
+      {
+        h: "4. Pricing and Payment",
+        p: [
+          "All prices are listed in Bangladeshi Taka (BDT) and are subject to change without notice.",
+          "You are responsible for paying the total order amount, including the product price and any applicable shipping fees, as displayed at the time of checkout.",
+          "We accept payments through the methods indicated on our website.",
+          "We reserve the right to refuse or cancel any order at our discretion.",
+        ],
+      },
       {
         h: "5. Shipping and Delivery",
         p: [
@@ -72,11 +88,27 @@ export const POLICIES: Policy[] = [
           "Shipping times are estimates and may vary depending on your location and the courier service. We are not responsible for delays caused by the courier service or other factors beyond our control.",
         ],
       },
-      { h: "6. Returns and Refunds", p: ["Please review our Return Policy posted on the website for information on returns and refunds."] },
-      { h: "7. Intellectual Property", p: ["The Service and its original content, features, and functionality are and will remain the exclusive property of {name} and its licensors."] },
-      { h: "8. Links to Other Websites", p: ["Our Service may contain links to third-party websites or services that are not owned or controlled by {name}. {name} has no control over and assumes no responsibility for the content, privacy policies, or practices of any third-party websites or services."] },
-      { h: "9. Governing Law", p: ["These Terms shall be governed and construed in accordance with the laws of Bangladesh, without regard to its conflict of law provisions."] },
-      { h: "10. Changes", p: ["We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion."] },
+      {
+        h: "6. Returns and Refunds",
+        p: [
+          "No Returns or Refunds: Due to the nature of our products (being sourced from China and without warranty) and our policy of not being liable for courier damage, we do not accept returns or offer refunds unless there is a significant discrepancy between the product you received and the product description on our website at the time of purchase (excluding minor variations as described in section 3).",
+          "Discrepancy Claims: If you believe there is a significant discrepancy with your order, you must notify us within 48 hours of receiving the product, providing clear photographic evidence of the issue. We will review such claims on a case-by-case basis.",
+          "Our Discretion: Any decision to offer a refund or exchange in cases of significant discrepancy will be at the sole discretion of {name}. See our Return Policy for full details.",
+        ],
+      },
+      {
+        h: "7. Limitation of Liability",
+        p: [
+          "To the fullest extent permitted by applicable law in Bangladesh:",
+          "{name} shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or in connection with your use of our website or the products purchased from us, even if we have been advised of the possibility of such damages.",
+          "Our total liability to you for any claim arising out of or in connection with these Terms or your purchase of products from us shall not exceed the total amount you paid for the products in the relevant order.",
+          "We are not responsible for any losses or damages resulting from the inherent risks associated with aquarium products or their use.",
+        ],
+      },
+      { h: "8. Intellectual Property", p: ["The Service and its original content, features, and functionality are and will remain the exclusive property of {name} and its licensors."] },
+      { h: "9. Links to Other Websites", p: ["Our Service may contain links to third-party websites or services that are not owned or controlled by {name}. {name} has no control over and assumes no responsibility for the content, privacy policies, or practices of any third-party websites or services."] },
+      { h: "10. Governing Law", p: ["These Terms shall be governed and construed in accordance with the laws of Bangladesh, without regard to its conflict of law provisions."] },
+      { h: "11. Changes", p: ["We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion."] },
       { h: "Contact Us", p: ["If you have any questions about these Terms and Conditions, please contact us at {phone} or {email}."] },
     ],
   },

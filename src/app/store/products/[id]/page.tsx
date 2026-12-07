@@ -164,12 +164,17 @@ function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: P
       main,
       {
         "@type": "BreadcrumbList",
+        // Home > Shop > Plants > Stem plants > … > the product, as the shop's own category pages are addressed
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/products` },
-          ...(p.category ? [{ "@type": "ListItem", position: 3, name: p.category, item: `${SITE_URL}/products?category=${encodeURIComponent(p.category)}` }] : []),
-          { "@type": "ListItem", position: p.category ? 4 : 3, name: cleanName(p.name), item: url },
-        ],
+          { name: "Home", item: `${SITE_URL}/` },
+          { name: "Shop", item: `${SITE_URL}/products` },
+          ...(p.category ? [{ name: p.category, item: `${SITE_URL}/products?category=${encodeURIComponent(p.category)}` }] : []),
+          ...(p.category && p.subcategory ? [{ name: p.subcategory, item: `${SITE_URL}/products?category=${encodeURIComponent(p.category)}&sub=${encodeURIComponent(p.subcategory)}` }] : []),
+          ...(p.category && p.subcategory && p.subsubcategory
+            ? [{ name: p.subsubcategory, item: `${SITE_URL}/products?category=${encodeURIComponent(p.category)}&sub=${encodeURIComponent(p.subcategory)}&type=${encodeURIComponent(p.subsubcategory)}` }]
+            : []),
+          { name: cleanName(p.name), item: url },
+        ].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),
       },
     ],
   };

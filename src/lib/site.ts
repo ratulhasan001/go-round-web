@@ -440,6 +440,7 @@ export interface PublicProduct {
   options: number; // how many variants (0 = none): a card then links to the product page to pick one
   priceTo: number; // the highest variant price (= price without variants): cards show "From" when it's higher
   sold: number; // units sold (0 = none yet, not shown)
+  updatedAt: number; // ms timestamp of the last edit (0 = not known): the sitemap's "last changed" for search engines
 }
 
 /** One size or amount of a product, as the website shows it. */
@@ -504,6 +505,7 @@ export const publicProduct = (p: Product): PublicProduct => {
     options: variants.length,
     priceTo: variants.length ? Math.max(...variants.map((v) => v.price)) : p.price,
     sold: counted(p.sold) ?? 0,
+    updatedAt: p.updatedAt ?? 0,
   };
 };
 

@@ -67,11 +67,20 @@ export async function generateMetadata({ params }: PageProps<"/store/products/[i
 function productData(p: PublicProduct, url: string, shopName: string, reviews: PublicReview[]) {
   const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
   const name = cleanName(p.name);
-  const offer = (offerUrl: string, price: number, inStock: boolean) => ({
+  const offer = (offerUrl: string, price: number, inStock: boolean, regularPrice = 0) => ({
     "@type": "Offer",
     url: offerUrl,
     price,
     priceCurrency: "BDT",
+    // on sale: the old price too, which Google can show crossed out next to the price
+    ...(regularPrice > price
+      ? {
+          priceSpecification: [
+            { "@type": "UnitPriceSpecification", price, priceCurrency: "BDT" },
+            { "@type": "UnitPriceSpecification", priceType: "https://schema.org/StrikethroughPrice", price: regularPrice, priceCurrency: "BDT" },
+          ],
+        }
+      : {}),
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: shopName, url: SITE_URL },
@@ -116,7 +125,7 @@ function productData(p: PublicProduct, url: string, shopName: string, reviews: P
               url: vUrl,
               ...((v.image || p.images[0]) ? { image: absoluteUrl(v.image || p.images[0]) } : {}),
               ...(v.sku ? { sku: v.sku } : {}),
-              offers: offer(vUrl, v.price, v.inStock),
+              offers: offer(vUrl, v.price, v.inStock, v.regularPrice),
             };
           }),
         }
@@ -124,7 +133,7 @@ function productData(p: PublicProduct, url: string, shopName: string, reviews: P
           "@type": "Product",
           ...about,
           ...((only?.sku || p.sku) ? { sku: only?.sku || p.sku } : {}),
-          offers: offer(url, only ? only.price : p.price, only ? only.inStock : p.inStock !== false),
+          offers: offer(url, only ? only.price : p.price, only ? only.inStock : p.inStock !== false, only ? only.regularPrice : p.regularPrice),
         };
   return {
     "@context": "https://schema.org",

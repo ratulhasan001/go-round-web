@@ -63,15 +63,16 @@ export async function generateMetadata({ params }: PageProps<"/store/products/[i
 }
 
 /**
- * Delivery for Google's product listings ("+৳75 delivery"): the cheapest home delivery among the shop's courier rates
- * (not hub pick-up, not ones quoted after the order), anywhere in Bangladesh - free when one item already reaches the
- * free-delivery amount. Plants leave on Sundays and Thursdays, so up to 4 days before dispatch, then 1-3 days on the
+ * Delivery for Google's product listings ("+৳135 delivery"): Google takes one rate for all of Bangladesh (it can't tell
+ * inside Dhaka from outside) and mustn't show less than a customer pays, so it is the dearest standard home delivery
+ * among the shop's courier rates (not hub pick-up, not ones quoted after the order) - the same flat rate as in Merchant
+ * Center. Customers still pay their own rate at checkout. Free when one item already reaches the free-delivery amount. Plants leave on Sundays and Thursdays, so up to 4 days before dispatch, then 1-3 days on the
  * road. Null when the shop lists no fixed rate.
  */
 function shippingFrom(shop: PublicShop) {
   const fees = shop.site.zones.filter((z) => !z.quote && z.fee > 0 && !/hub/i.test(z.name)).map((z) => z.fee);
   if (!fees.length) return null;
-  const fee = Math.min(...fees);
+  const fee = Math.max(...fees);
   const free = shop.site.freeDeliveryOver;
   const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
   return (price: number) => ({

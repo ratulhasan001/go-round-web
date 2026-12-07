@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { loadCatalog } from "@/lib/server/catalog";
 import { waLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/store/Icons";
+import { JsonLd } from "@/components/store/JsonLd";
 import { Reveal } from "@/components/store/Reveal";
 import { PageHead, btn } from "@/components/store/ui";
 import { pageMetadata } from "@/lib/server/seo";
@@ -15,6 +16,14 @@ export default async function FaqPage() {
   const faq = shop.site.faq.filter((f) => f.q.trim());
   return (
     <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+      {/* the questions and answers for search engines (Bing, AI search and Google's answers read them) */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q.trim(), acceptedAnswer: { "@type": "Answer", text: f.a.trim() } })),
+        }}
+      />
       <PageHead eyebrow="FAQ" title={<>Good <em>questions</em></>} intro="Everything about ordering, paying and delivery." />
       <div className="divide-y divide-sea-line border-y border-sea-line">
         {faq.map((f, i) => (

@@ -135,7 +135,7 @@ export const POLICIES: Policy[] = [
       },
       {
         h: "3. Cancellation Policy",
-        p: ["You may cancel an order as soon as possible, provided that the order has not already been processed or shipped. To cancel an order, please contact our customer service team immediately at {phone} or {email}. If the order has already been processed, you may need to follow our return policy upon receipt of the items."],
+        p: ["You may cancel an order as soon as possible, provided that the order has not already been processed or shipped. To cancel an order, please contact our customer service team immediately at {phone} or {email}. Once an order has been processed or shipped, it can no longer be cancelled."],
       },
       {
         h: "Contact Us",

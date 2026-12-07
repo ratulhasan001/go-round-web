@@ -81,8 +81,8 @@ export const POLICIES: Policy[] = [
         h: "1. Refund Policy",
         p: [
           "We strive to provide products and services that meet or exceed your expectations. If, for any reason, you are not completely satisfied with your purchase, you may be eligible for a refund under the following conditions:",
-          "Damaged or Defective Products: If you receive a damaged or defective product, please contact our customer service team as soon as possible to receive the item. We will provide instructions on returning the product, and upon verification, a full refund or replacement will be issued.",
-          "Incorrect Items: If you receive an incorrect item, please notify us as soon as possible of receiving the product. We will arrange for the correct item to be shipped to you, and you may be required to return the incorrect item.",
+          "Damaged or Defective Products: If you receive a damaged or defective product, please contact our customer service team within 48 hours of receiving the item. We will provide instructions on returning the product, and upon verification, a full refund or replacement will be issued.",
+          "Incorrect Items: If you receive an incorrect item, please notify us within 48 hours of receiving the product. We will arrange for the correct item to be shipped to you, and you may be required to return the incorrect item.",
           "Please note that certain items, such as personalized or customized products, may not be eligible for a refund unless they are damaged or defective.",
         ],
       },

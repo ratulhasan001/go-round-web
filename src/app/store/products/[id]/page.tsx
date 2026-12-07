@@ -24,10 +24,14 @@ async function find(segment: string) {
 /** The price, or the range of a product's variant prices: "Tk 799 - Tk 5,699". */
 const priceText = (p: PublicProduct) => (p.priceTo > p.price ? `${tk(p.price)} - ${tk(p.priceTo)}` : tk(p.price));
 
-/** One line under the title in search results: name, price (and sizes), then the start of the description. */
+/**
+ * One line under the title in search results: name, price - on sale, the regular price and the saving too
+ * ("৳1,749 (regular price ৳2,000, save ৳251)") - sizes, then the start of the description.
+ */
 const summary = (p: PublicProduct) => {
   const sizes = p.variants.length > 1 ? ` Available in ${p.variants.map((v) => v.label).join(", ")}.` : "";
-  const lead = `${cleanName(p.name)} price in Bangladesh: ${priceText(p)}${p.inStock === false ? " (out of stock)" : ""}.${sizes}`;
+  const sale = p.priceTo <= p.price && p.regularPrice > p.price ? ` (regular price ${tk(p.regularPrice)}, save ${tk(p.regularPrice - p.price)})` : "";
+  const lead = `${cleanName(p.name)} price in Bangladesh: ${priceText(p)}${sale}${p.inStock === false ? " (out of stock)" : ""}.${sizes}`;
   const text = plainText(p.description).replace(/\s+/g, " ").trim();
   const all = text ? `${lead} ${text}` : `${lead} Order online, pay with bKash, Nagad or bank transfer.`;
   return all.length > 160 ? `${all.slice(0, 157).replace(/\s+\S*$/, "")}...` : all;

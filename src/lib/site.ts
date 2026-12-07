@@ -86,6 +86,7 @@ export const policyLinks = (links: Links) => [
   { href: links.store("/privacy-policy"), label: "Privacy policy" },
   { href: links.store("/terms-and-conditions"), label: "Terms and conditions" },
   { href: links.store("/return-policy"), label: "Return and refund policy" },
+  { href: links.store("/payment-policy"), label: "Payment policy" },
 ];
 
 const STAFF_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";

@@ -17,7 +17,7 @@ import { useSavedContact } from "./useSavedContact";
 import { Panel, SeaField, SeaInput, SeaTextarea, btn, cx } from "./ui";
 
 // "I accept the privacy policy, Terms and Conditions and Return Policy."
-const ACCEPT_LABEL = { "privacy-policy": "privacy policy", "terms-and-conditions": "Terms and Conditions", "return-policy": "Return Policy" } as const;
+const ACCEPT_LABEL = { "privacy-policy": "privacy policy", "terms-and-conditions": "Terms and Conditions", "return-policy": "Return Policy", "payment-policy": "Payment Policy" } as const;
 
 interface Me {
   name: string;

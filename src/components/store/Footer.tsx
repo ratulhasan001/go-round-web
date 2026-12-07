@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Clock, FileText, Mail, MapPin, Phone, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, CreditCard, FileText, Mail, MapPin, Phone, RotateCcw, ShieldCheck } from "lucide-react";
 import { POLICIES } from "@/lib/policies";
 import { prettyPhone, waLink, type Links, type PublicShop } from "@/lib/site";
 import { Grass } from "./Art";
@@ -7,7 +7,7 @@ import { FacebookIcon, WhatsAppIcon } from "./Icons";
 
 const linkCls = "transition hover:text-sea-teal";
 
-const POLICY_ICON = { "privacy-policy": ShieldCheck, "terms-and-conditions": FileText, "return-policy": RotateCcw } as const;
+const POLICY_ICON = { "privacy-policy": ShieldCheck, "terms-and-conditions": FileText, "return-policy": RotateCcw, "payment-policy": CreditCard } as const;
 
 /** The real logos, as on checkout. */
 const PAY_LOGOS = [

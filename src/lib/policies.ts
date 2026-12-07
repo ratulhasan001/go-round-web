@@ -1,8 +1,9 @@
 // The shop's policies, as the website shows them (Privacy, Terms and conditions, Return and cancellation).
 // {name}, {phone} and {email} are filled in from the shop settings.
+import { PAY_CHARGE_PCT } from "./site";
 
 export interface Policy {
-  slug: "privacy-policy" | "terms-and-conditions" | "return-policy";
+  slug: "privacy-policy" | "terms-and-conditions" | "return-policy" | "payment-policy";
   title: string;
   short: string; // for links, e.g. "Privacy policy"
   intro: string[];
@@ -150,6 +151,55 @@ export const POLICIES: Policy[] = [
       {
         h: "Contact Us",
         p: ["If you have any questions about our Refund, Return, and Cancellation Policy, please contact us at {phone} or {email}. We are here to assist you and ensure your shopping experience with us is positive and satisfying."],
+      },
+    ],
+  },
+  {
+    slug: "payment-policy",
+    title: "Payment Policy for {name}",
+    short: "Payment policy",
+    effective: "8 December 2026",
+    intro: ["This policy explains how to pay for orders placed with {name}. All prices are in Bangladeshi Taka (BDT)."],
+    sections: [
+      {
+        h: "1. Advance Payment",
+        p: [
+          "Orders are confirmed only through advance payment. Please pay the full order total shown at checkout - the products, delivery and any payment charge - before we prepare your order.",
+          "Website orders cannot be paid by cash on delivery.",
+          "For Pathao Instant and Express delivery, the delivery charge depends on your location: we tell you the amount after you order, and it is paid in advance too.",
+        ],
+      },
+      {
+        h: "2. Payment Methods",
+        p: [
+          "bKash and Nagad: use Send Money to the number shown at checkout.",
+          "Bank transfer: to our BRAC Bank or Sonali Bank account (including the Sonali e-Wallet QR code), with the details shown at checkout - or, if checkout does not show them, the details we send you after you order.",
+          "A method may be unavailable for a while; checkout then says so. Only pay to the numbers and accounts shown on our website, or sent to you from our own phone number {phone} or email {email}.",
+        ],
+      },
+      {
+        h: "3. Payment Charge",
+        p: [`Payments by bKash or Nagad carry a charge of ${PAY_CHARGE_PCT}% of the order total, added at checkout and shown before you order. Bank transfers carry no charge from us.`],
+      },
+      {
+        h: "4. Confirming Your Payment",
+        p: [
+          "After you send the payment, type its transaction ID (TrxID) or reference at checkout. We check every payment by hand and approve your order as soon as it reaches us. You can follow your order on the Order status page.",
+          "If we cannot find a payment, or the amount is different from the order total, we will contact you. An order whose payment does not reach us may be cancelled.",
+          "Once your payment is approved, you can download your receipt as a PDF from the Order status page or My account.",
+        ],
+      },
+      {
+        h: "5. Refunds",
+        p: ["Refunds are made only as described in our Return Policy, to the original payment method."],
+      },
+      {
+        h: "6. Your Safety",
+        p: ["We will never ask for your bKash or Nagad PIN, a one-time code (OTP) or your card or online banking password. Do not share them with anyone, including someone who says they are from {name}."],
+      },
+      {
+        h: "Contact Us",
+        p: ["If you have any questions about paying for an order, please contact us at {phone} or {email}."],
       },
     ],
   },

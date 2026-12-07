@@ -7,6 +7,7 @@ export interface Policy {
   short: string; // for links, e.g. "Privacy policy"
   intro: string[];
   sections: { h: string; p: string[] }[];
+  effective?: string; // when this policy last changed (missing = POLICY_EFFECTIVE)
 }
 
 export const POLICY_EFFECTIVE = "12 November 2026";
@@ -56,13 +57,21 @@ export const POLICIES: Policy[] = [
     slug: "terms-and-conditions",
     title: "Terms and Conditions for {name}",
     short: "Terms and conditions",
+    effective: "8 December 2026",
     intro: ['Please read these Terms and Conditions ("Terms", "Terms and Conditions") carefully before using the website (the "Service") operated by {name} ("us", "we", or "our").'],
     sections: [
       { h: "1. Acceptance of Terms", p: ["By accessing or using the Service, you agree to be bound by these Terms. If you disagree with any part of the terms, then you may not access the Service."] },
       { h: "2. Accounts", p: ["When you create an account with us, you must provide accurate and complete information. You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account."] },
       { h: "3. Product Information", p: ["We make every effort to display as accurately as possible the colors, features, specifications, and details of the products available on our website. However, we do not guarantee that the colors, features, specifications, and details of the products will be accurate, complete, reliable, current, or free of other errors."] },
       { h: "4. Pricing and Payment", p: ["Prices for products are subject to change without notice. We reserve the right at any time to modify or discontinue the Service (or any part or content thereof) without notice at any time. We shall not be liable to you or to any third-party for any modification, price change, suspension, or discontinuance of the Service."] },
-      { h: "5. Shipping and Delivery", p: ["Our aim is to ship orders promptly; however, delivery times may vary. We are not liable for delays in shipping or delivery due to force majeure events or other reasons beyond our reasonable control."] },
+      {
+        h: "5. Shipping and Delivery",
+        p: [
+          "We will arrange for the shipping of the products you order to the shipping address you provide during checkout.",
+          "No Liability for Courier Damage: {name} is not responsible for any damage to products that occurs during shipping by the courier service. Any claims for damage during transit must be taken up directly with the respective courier company by the customer.",
+          "Shipping times are estimates and may vary depending on your location and the courier service. We are not responsible for delays caused by the courier service or other factors beyond our control.",
+        ],
+      },
       { h: "6. Returns and Refunds", p: ["Please review our Return Policy posted on the website for information on returns and refunds."] },
       { h: "7. Intellectual Property", p: ["The Service and its original content, features, and functionality are and will remain the exclusive property of {name} and its licensors."] },
       { h: "8. Links to Other Websites", p: ["Our Service may contain links to third-party websites or services that are not owned or controlled by {name}. {name} has no control over and assumes no responsibility for the content, privacy policies, or practices of any third-party websites or services."] },
@@ -75,22 +84,21 @@ export const POLICIES: Policy[] = [
     slug: "return-policy",
     title: "Return and Cancellation Policy for {name}",
     short: "Return and refund policy",
-    intro: ["Thank you for shopping at {name}. Please read this policy carefully. Your satisfaction is our priority, and we want to ensure a transparent and hassle-free experience for you."],
+    effective: "8 December 2026",
+    intro: ["Thank you for shopping at {name}. Please read this policy carefully before you order."],
     sections: [
       {
-        h: "1. Refund Policy",
+        h: "1. Returns and Refunds",
         p: [
-          "We strive to provide products and services that meet or exceed your expectations. If, for any reason, you are not completely satisfied with your purchase, you may be eligible for a refund under the following conditions:",
-          "Damaged or Defective Products: If you receive a damaged or defective product, please contact our customer service team within 48 hours of receiving the item. We will provide instructions on returning the product, and upon verification, a full refund or replacement will be issued.",
-          "Incorrect Items: If you receive an incorrect item, please notify us within 48 hours of receiving the product. We will arrange for the correct item to be shipped to you, and you may be required to return the incorrect item.",
-          "Please note that certain items, such as personalized or customized products, may not be eligible for a refund unless they are damaged or defective.",
+          "No Returns or Refunds: Due to the nature of our products (being sourced from China and without warranty) and our policy of not being liable for courier damage (see Terms and Conditions, section 5), we do not accept returns or offer refunds unless there is a significant discrepancy between the product you received and the product description on our website at the time of purchase. Minor variations, such as in colour, size or appearance (see Terms and Conditions, section 3), do not count as a significant discrepancy.",
+          "Change of mind: we do not accept returns of products you no longer want, including live plants.",
         ],
       },
       {
-        h: "2. Return Policy",
+        h: "2. Discrepancy Claims",
         p: [
-          "To initiate a return, please contact our customer service team at {phone} or {email}. Our team will provide you with instructions on how to return the item. Please ensure that the item is securely packaged to prevent damage during transit.",
-          "Once we receive the returned item and verify its condition, we will process the refund or replacement accordingly. Refunds will be issued to the original payment method.",
+          "If you believe there is a significant discrepancy with your order, you must notify us within 48 hours of receiving the product at {phone} or {email}, with clear photographs showing the issue. We will review such claims on a case-by-case basis.",
+          "Our Discretion: Any decision to offer a refund or exchange in cases of significant discrepancy will be at the sole discretion of {name}. Refunds are made to the original payment method.",
         ],
       },
       {

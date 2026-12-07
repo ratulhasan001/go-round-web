@@ -541,7 +541,7 @@ export function StoreProvider({ area, children }: { area: Area; children: React.
         if (!it.description.trim() || !it.price) continue;
         // a product sold in variants is known by each variant's name too ("APT Zero - 500 ml"), so it isn't added again
         if (!products.some((p) => saleNames(p).some((n) => norm(n) === norm(it.description))))
-          products = [...products, { id: uid(), name: it.description.trim(), price: Number(it.price), inStock: true, updatedAt: Date.now() }];
+          products = [...products, { id: uid(), name: it.description.trim(), price: Number(it.price), inStock: true, onSite: false, updatedAt: Date.now() }]; // hidden from the website until the admin turns it on
       }
       // a receipt made from a website order is linked to it
       const orders = inv.orderId

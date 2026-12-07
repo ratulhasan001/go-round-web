@@ -118,7 +118,7 @@ export default function ProductsPage() {
           <Layers className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" /> Merge sizes
         </Button>
       }
-      blank={() => ({ id: uid(), name: "", price: 0, inStock: true, group, updatedAt: Date.now() })}
+      blank={() => ({ id: uid(), name: "", price: 0, inStock: true, onSite: false, group, updatedAt: Date.now() })}
       onAdd={(p) => setFormFor(p.id)}
       touch={(p) => ({ ...p, updatedAt: Date.now() })}
       sorts={[

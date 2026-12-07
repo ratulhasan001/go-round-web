@@ -95,9 +95,9 @@ export const alertChannels = () => ({
 const dhaka = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Emails an alert to the alert address(es). Returns whether it was sent. */
-export async function sendAlert(title: string, lines: string[]): Promise<boolean> {
+export async function sendAlert(title: string, lines: string[], opts: { replyTo?: string; icon?: string } = {}): Promise<boolean> {
   if (!alertChannels().email) return false;
-  const text = [`🔐 ${title}`, "", ...lines, "", `Time: ${dhaka.format(new Date())} (Dhaka)`].join("\n");
+  const text = [`${opts.icon ?? "🔐"} ${title}`, "", ...lines, "", `Time: ${dhaka.format(new Date())} (Dhaka)`].join("\n");
   // while developing, DEV_PRINT_ALERTS=1 prints alerts in the terminal instead of sending them (never on the live site)
   if (process.env.NODE_ENV !== "production" && process.env.DEV_PRINT_ALERTS === "1") {
     console.log(`\n[alert]\n${text}\n`);
@@ -106,7 +106,7 @@ export async function sendAlert(title: string, lines: string[]): Promise<boolean
   const sent = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify({ from: process.env.ALERT_FROM || "Go Round Alerts <onboarding@resend.dev>", to: alertEmails(), subject: `Go Round admin: ${title}`, text }),
+    body: JSON.stringify({ from: process.env.ALERT_FROM || "Go Round Alerts <onboarding@resend.dev>", to: alertEmails(), subject: `Go Round admin: ${title}`, text, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
     signal: AbortSignal.timeout(8000),
   })
     .then((r) => r.ok)
@@ -119,8 +119,8 @@ export async function sendAlert(title: string, lines: string[]): Promise<boolean
 }
 
 /** Sends the alert once the response has gone, so the page isn't kept waiting. */
-export function alertLater(title: string, lines: string[]) {
-  after(() => sendAlert(title, lines).then(() => undefined));
+export function alertLater(title: string, lines: string[], opts?: { replyTo?: string; icon?: string }) {
+  after(() => sendAlert(title, lines, opts).then(() => undefined));
 }
 
 export const whoLine = (req: Request) => `Device: ${deviceName(req.headers.get("user-agent") ?? "")}, IP ${clientIp(req)}`;

@@ -35,7 +35,7 @@ export function db(): Sql {
  * Until then a starting server only reads the stored number - one quick query instead of the whole list, which
  * also took table locks (ALTER TABLE locks its table even when the column is already there).
  */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /** Whether the database already has this version of the tables (or a newer one, from a newer deployment). */
 async function schemaUpToDate(): Promise<boolean> {
@@ -172,6 +172,17 @@ const migrate = () =>
         day date primary key,
         visitors int not null default 0,
         visits int not null default 0
+      )`;
+    // messages sent from the store's Contact us form (see messages.ts)
+    await sql`
+      create table if not exists gr_messages (
+        id bigserial primary key,
+        at timestamptz not null default now(),
+        name text not null,
+        phone text not null default '',
+        email text not null default '',
+        message text not null,
+        read boolean not null default false
       )`;
     // the version of all of the above (see SCHEMA_VERSION)
     await sql`create table if not exists gr_schema (v int not null)`;

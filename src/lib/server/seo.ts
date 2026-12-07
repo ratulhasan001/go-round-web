@@ -79,7 +79,8 @@ export function shopData(shop: PublicShop) {
         paymentAccepted: "bKash, Nagad, Bank transfer",
         ...(facebook ? { sameAs: [facebook] } : {}),
       },
-      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: shop.name, url: `${SITE_URL}/`, inLanguage: "en", publisher: { "@id": `${SITE_URL}/#shop` } },
+      // alternateName: other names people know the shop by, which Google may show as the site name above results
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: shop.name, alternateName: [`${shop.name} BD`, "goroundbd.com"], url: `${SITE_URL}/`, inLanguage: "en", publisher: { "@id": `${SITE_URL}/#shop` } },
     ],
   };
 }

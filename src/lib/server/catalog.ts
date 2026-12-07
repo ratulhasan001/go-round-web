@@ -36,14 +36,15 @@ export const publicShop = (shop: Shop): PublicShop => ({
 export async function loadProducts(): Promise<PublicProduct[]> {
   if (!dbEnabled()) return SEED_PRODUCTS.filter(onSite).map(publicProduct);
   await ensureSchema();
-  const rows = await db()<{ data: Product }[]>`select data from gr_docs where kind = 'product' order by updated_at desc`;
-  return rows.map((r) => r.data).filter(onSite).map(publicProduct);
+  const rows = await db()<{ data: Product; updated_at: Date }[]>`select data, updated_at from gr_docs where kind = 'product' order by updated_at desc`;
+  // products saved before edits were timed: when their row was last written stands in (the sitemap's "last changed")
+  return rows.map((r) => ({ ...r.data, updatedAt: r.data.updatedAt ?? new Date(r.updated_at).getTime() })).filter(onSite).map(publicProduct);
 }
 
 /** Tag of the cached catalogue: refreshCatalog() expires it. */
 export const CATALOG_TAG = "catalog";
 // bump when the cached shape (PublicShop / PublicProduct) changes, so a new deployment doesn't read an old shape
-const CATALOG_VERSION = "8"; // 4: SiteSettings.sonali (Sonali Bank); 5: BRAC Bank SWIFT; 6: bank QR codes; 7: payOff; 8: Nagad QR, product sold
+const CATALOG_VERSION = "9"; // 4: SiteSettings.sonali (Sonali Bank); 5: BRAC Bank SWIFT; 6: bank QR codes; 7: payOff; 8: Nagad QR, product sold; 9: product updatedAt
 
 /**
  * The website's catalogue (shop settings + products), kept in Next's data cache instead of read from the database

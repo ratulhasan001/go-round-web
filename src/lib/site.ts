@@ -1,5 +1,6 @@
 // Shared by the customer website, its API routes and the admin panel. Nothing here touches the browser or the server.
 import { DELIVERY_AREAS, type DeliveryArea, type DeliveryZone, type Faq, type HomeBlockStyle, type HomeSectionId, type HomeSectionKey, type HeroShowcase, type HomeSettings, type Order, type OrderStatus, type Product, type Shop, type SiteSettings, type BankAccount, type OrderPayMethod, isWallet } from "./types";
+import { groupOf } from "./productGroup";
 import { hasVariants, leadVariant, sellable, sortVariants, variantInStock, variantLabel } from "./variants";
 
 // ---------- where everything lives ----------
@@ -441,6 +442,7 @@ export interface PublicProduct {
   priceTo: number; // the highest variant price (= price without variants): cards show "From" when it's higher
   sold: number; // units sold (0 = none yet, not shown)
   updatedAt: number; // ms timestamp of the last edit (0 = not known): the sitemap's "last changed" for search engines
+  returnable: boolean; // an accessory (may be returned if it arrives defective or broken); plants can't be returned
 }
 
 /** One size or amount of a product, as the website shows it. */
@@ -506,6 +508,7 @@ export const publicProduct = (p: Product): PublicProduct => {
     priceTo: variants.length ? Math.max(...variants.map((v) => v.price)) : p.price,
     sold: counted(p.sold) ?? 0,
     updatedAt: p.updatedAt ?? 0,
+    returnable: groupOf(p) === "accessory",
   };
 };
 

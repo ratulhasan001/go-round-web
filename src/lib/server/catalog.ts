@@ -44,7 +44,7 @@ export async function loadProducts(): Promise<PublicProduct[]> {
 /** Tag of the cached catalogue: refreshCatalog() expires it. */
 export const CATALOG_TAG = "catalog";
 // bump when the cached shape (PublicShop / PublicProduct) changes, so a new deployment doesn't read an old shape
-const CATALOG_VERSION = "9"; // 4: SiteSettings.sonali (Sonali Bank); 5: BRAC Bank SWIFT; 6: bank QR codes; 7: payOff; 8: Nagad QR, product sold; 9: product updatedAt
+const CATALOG_VERSION = "10"; // 4: SiteSettings.sonali (Sonali Bank); 5: BRAC Bank SWIFT; 6: bank QR codes; 7: payOff; 8: Nagad QR, product sold; 9: product updatedAt; 10: returnable
 
 /**
  * The website's catalogue (shop settings + products), kept in Next's data cache instead of read from the database

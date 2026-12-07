@@ -109,7 +109,7 @@ function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: P
         }
       : {}),
     ...(shipping ? { shippingDetails: shipping(price) } : {}),
-    hasMerchantReturnPolicy: returnPolicyData(),
+    hasMerchantReturnPolicy: returnPolicyData(p.returnable),
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: shopName, url: SITE_URL },

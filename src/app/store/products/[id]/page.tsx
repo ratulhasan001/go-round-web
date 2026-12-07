@@ -6,7 +6,7 @@ import { loadCatalog } from "@/lib/server/catalog";
 import { keywordsFor } from "@/lib/server/seo";
 import { storeLinks } from "@/lib/server/links";
 import { type PublicProduct, type PublicShop, avgRating, plainText, tk } from "@/lib/site";
-import { SITE_URL, absoluteUrl, cleanName, findProduct, productPath } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, cleanName, findProduct, productPath, returnPolicyData } from "@/lib/seo";
 import type { PublicReview } from "@/lib/server/reviews";
 import { JsonLd } from "@/components/store/JsonLd";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -108,6 +108,7 @@ function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: P
         }
       : {}),
     ...(shipping ? { shippingDetails: shipping(price) } : {}),
+    hasMerchantReturnPolicy: returnPolicyData(),
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: shopName, url: SITE_URL },

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { PublicShop } from "@/lib/site";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, returnPolicyData } from "@/lib/seo";
 import { loadCatalog } from "./catalog";
 
 /** The picture shown when a store page is shared (WhatsApp, Facebook…), public/og.png, 1200 x 630. */
@@ -77,6 +77,7 @@ export function shopData(shop: PublicShop) {
         areaServed: { "@type": "Country", name: "Bangladesh" },
         currenciesAccepted: "BDT",
         paymentAccepted: "bKash, Nagad, Bank transfer",
+        hasMerchantReturnPolicy: returnPolicyData(),
         ...(facebook ? { sameAs: [facebook] } : {}),
       },
       // alternateName: other names people know the shop by, which Google may show as the site name above results

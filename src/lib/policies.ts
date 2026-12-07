@@ -84,7 +84,7 @@ export const POLICIES: Policy[] = [
         h: "5. Shipping and Delivery",
         p: [
           "We will arrange for the shipping of the products you order to the shipping address you provide during checkout.",
-          "No Liability for Courier Damage: {name} is not responsible for any damage to products that occurs during shipping by the courier service. Any claims for damage during transit must be taken up directly with the respective courier company by the customer.",
+          "No Liability for Courier Damage: {name} is not responsible for any damage to products that occurs during shipping by the courier service. Any claims for damage during transit must be taken up directly with the respective courier company by the customer. The only exception is an accessory that arrives defective or broken, which we handle as described in section 6 and our Return Policy.",
           "Shipping times are estimates and may vary depending on your location and the courier service. We are not responsible for delays caused by the courier service or other factors beyond our control.",
         ],
       },
@@ -92,6 +92,7 @@ export const POLICIES: Policy[] = [
         h: "6. Returns and Refunds",
         p: [
           "No Returns or Refunds: Due to the nature of our products (being sourced from China and without warranty) and our policy of not being liable for courier damage, we do not accept returns or offer refunds unless there is a significant discrepancy between the product you received and the product description on our website at the time of purchase (excluding minor variations as described in section 3).",
+          "Damaged Accessories: An accessory (not a plant) that arrives defective or broken may be returned within 48 hours of receiving it, with clear photographs of the damage. We pay the courier for the return, and replace the item or refund it.",
           "Discrepancy Claims: If you believe there is a significant discrepancy with your order, you must notify us within 48 hours of receiving the product, providing clear photographic evidence of the issue. We will review such claims on a case-by-case basis.",
           "Our Discretion: Any decision to offer a refund or exchange in cases of significant discrepancy will be at the sole discretion of {name}. See our Return Policy for full details.",
         ],
@@ -122,19 +123,28 @@ export const POLICIES: Policy[] = [
       {
         h: "1. Returns and Refunds",
         p: [
-          "No Returns or Refunds: Due to the nature of our products (being sourced from China and without warranty) and our policy of not being liable for courier damage (see Terms and Conditions, section 5), we do not accept returns or offer refunds unless there is a significant discrepancy between the product you received and the product description on our website at the time of purchase. Minor variations, such as in colour, size or appearance (see Terms and Conditions, section 3), do not count as a significant discrepancy.",
+          "No Returns or Refunds: Due to the nature of our products (being sourced from China and without warranty) and our policy of not being liable for courier damage (see Terms and Conditions, section 5), we do not accept returns or offer refunds unless an accessory arrives defective or broken (section 2) or there is a significant discrepancy between the product you received and the product description on our website at the time of purchase (section 3). Minor variations, such as in colour, size or appearance (see Terms and Conditions, section 3), do not count as a significant discrepancy.",
           "Change of mind: we do not accept returns of products you no longer want, including live plants.",
         ],
       },
       {
-        h: "2. Discrepancy Claims",
+        h: "2. Damaged Accessories",
+        p: [
+          "If an accessory (any product that is not a plant) arrives defective or broken, you may return it. Contact us within 48 hours of receiving it at {phone} or {email}, with clear photographs of the damage and of the parcel.",
+          "We will tell you how to send it back. We pay the courier charge for the return.",
+          "Once we receive the item and confirm the damage, we will send you a replacement or refund it to the original payment method, at our discretion.",
+          "Plants cannot be returned, including plants that arrive damaged.",
+        ],
+      },
+      {
+        h: "3. Discrepancy Claims",
         p: [
           "If you believe there is a significant discrepancy with your order, you must notify us within 48 hours of receiving the product at {phone} or {email}, with clear photographs showing the issue. We will review such claims on a case-by-case basis.",
           "Our Discretion: Any decision to offer a refund or exchange in cases of significant discrepancy will be at the sole discretion of {name}. Refunds are made to the original payment method.",
         ],
       },
       {
-        h: "3. Cancellation Policy",
+        h: "4. Cancellation Policy",
         p: ["You may cancel an order as soon as possible, provided that the order has not already been processed or shipped. To cancel an order, please contact our customer service team immediately at {phone} or {email}. Once an order has been processed or shipped, it can no longer be cancelled."],
       },
       {

@@ -3,6 +3,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { loadCatalog } from "@/lib/server/catalog";
 import { prettyPhone, waLink } from "@/lib/site";
 import { FacebookIcon, WhatsAppIcon } from "@/components/store/Icons";
+import { ContactForm } from "@/components/store/ContactForm";
 import { Reveal } from "@/components/store/Reveal";
 import { PageHead } from "@/components/store/ui";
 import { pageMetadata } from "@/lib/server/seo";
@@ -41,6 +42,7 @@ export default async function ContactPage() {
           </Reveal>
         ))}
       </div>
+      <ContactForm />
       {s.openingHours.trim() && (
         <Reveal className="mt-4 flex items-start gap-4 rounded-[24px] border border-sea-line bg-sea-paper p-5">
           <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white ring-1 ring-sea-line">

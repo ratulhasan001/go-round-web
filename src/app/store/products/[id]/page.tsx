@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { loadCatalog } from "@/lib/server/catalog";
 import { keywordsFor } from "@/lib/server/seo";
 import { storeLinks } from "@/lib/server/links";
-import { type PublicProduct, avgRating, plainText, tk } from "@/lib/site";
+import { type PublicProduct, type PublicShop, avgRating, plainText, tk } from "@/lib/site";
 import { SITE_URL, absoluteUrl, cleanName, findProduct, productPath } from "@/lib/seo";
 import type { PublicReview } from "@/lib/server/reviews";
 import { JsonLd } from "@/components/store/JsonLd";
@@ -59,14 +59,36 @@ export async function generateMetadata({ params }: PageProps<"/store/products/[i
 }
 
 /**
+ * Delivery for Google's product listings ("+৳75 delivery"): the cheapest home delivery among the shop's courier rates
+ * (not hub pick-up, not ones quoted after the order), anywhere in Bangladesh - free when one item already reaches the
+ * free-delivery amount. Plants leave on Sundays and Thursdays, so up to 4 days before dispatch, then 1-3 days on the
+ * road. Null when the shop lists no fixed rate.
+ */
+function shippingFrom(shop: PublicShop) {
+  const fees = shop.site.zones.filter((z) => !z.quote && z.fee > 0 && !/hub/i.test(z.name)).map((z) => z.fee);
+  if (!fees.length) return null;
+  const fee = Math.min(...fees);
+  const free = shop.site.freeDeliveryOver;
+  const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
+  return (price: number) => ({
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: free > 0 && price >= free ? 0 : fee, currency: "BDT" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD" },
+    deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(0, 4), transitTime: days(1, 3) },
+  });
+}
+
+/**
  * What Google shows for a product: price and stock, rating stars, the shop it's from, where it sits in the shop.
  * Google's price line ("BDT 1,749.00" under the result) and merchant listings only read a plain Offer - not an
  * AggregateOffer - so a product sold one way gets one Offer, and one sold in several variants is a ProductGroup
  * whose variants each carry their own Offer (Google's format for variants).
  */
-function productData(p: PublicProduct, url: string, shopName: string, reviews: PublicReview[]) {
+function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: PublicReview[]) {
   const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
   const name = cleanName(p.name);
+  const shopName = shop.name;
+  const shipping = shippingFrom(shop);
   const offer = (offerUrl: string, price: number, inStock: boolean, regularPrice = 0) => ({
     "@type": "Offer",
     url: offerUrl,
@@ -81,6 +103,7 @@ function productData(p: PublicProduct, url: string, shopName: string, reviews: P
           ],
         }
       : {}),
+    ...(shipping ? { shippingDetails: shipping(price) } : {}),
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: shopName, url: SITE_URL },
@@ -172,7 +195,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       <Link href={L.store("/products")} className="mb-6 inline-flex items-center gap-1 text-[13.5px] font-bold text-sea-muted hover:text-sea-ink">
         <ChevronLeft className="size-4" /> Back to shop
       </Link>
-      <JsonLd data={productData(product, `${SITE_URL}${productPath(product)}`, shop.name, reviews)} />
+      <JsonLd data={productData(product, `${SITE_URL}${productPath(product)}`, shop, reviews)} />
       <ProductDetail key={wanted ?? ""} p={product} variant={wanted} rating={{ avg: avgRating(reviews), count: reviews.length }} />
       <ProductReviews productId={product.id} initial={reviews} />
       {related.length > 0 && (

@@ -63,17 +63,15 @@ export function findProduct<P extends { id: string; name: string; variants?: { i
 
 /** An absolute address on the shop ("/api/img/x" → "https://goroundbd.com/api/img/x"); web addresses stay as they are. */
 /**
- * The shop's return policy for search engines (schema.org MerchantReturnPolicy), as /return-policy states it: a damaged,
- * defective or wrong item can be reported within 48 hours of delivery and sent back by courier, anywhere in Bangladesh.
+ * The shop's return policy for search engines (schema.org MerchantReturnPolicy), as /return-policy states it: no
+ * returns or refunds - only a significant mismatch with the product description, reported within 48 hours with
+ * photos, is looked at case by case - so for Google it is "returns not permitted", anywhere in Bangladesh.
  */
-export const RETURN_DAYS = 2;
 export const returnPolicyData = () => ({
   "@type": "MerchantReturnPolicy",
   applicableCountry: "BD",
   returnPolicyCountry: "BD",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: RETURN_DAYS,
-  returnMethod: "https://schema.org/ReturnByMail",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
   merchantReturnLink: `${SITE_URL}/return-policy`,
 });
 

@@ -58,66 +58,78 @@ export async function generateMetadata({ params }: PageProps<"/store/products/[i
   };
 }
 
-/** What Google shows for a product: price and stock, rating stars, the shop it's from, where it sits in the shop. */
+/**
+ * What Google shows for a product: price and stock, rating stars, the shop it's from, where it sits in the shop.
+ * Google's price line ("BDT 1,749.00" under the result) and merchant listings only read a plain Offer - not an
+ * AggregateOffer - so a product sold one way gets one Offer, and one sold in several variants is a ProductGroup
+ * whose variants each carry their own Offer (Google's format for variants).
+ */
 function productData(p: PublicProduct, url: string, shopName: string, reviews: PublicReview[]) {
   const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
+  const name = cleanName(p.name);
+  const offer = (offerUrl: string, price: number, inStock: boolean) => ({
+    "@type": "Offer",
+    url: offerUrl,
+    price,
+    priceCurrency: "BDT",
+    availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+    seller: { "@type": "Organization", name: shopName, url: SITE_URL },
+  });
+  const about = {
+    "@id": `${url}#product`,
+    name,
+    url,
+    image: p.images.map(absoluteUrl),
+    description: plainText(p.description).replace(/\s+/g, " ").trim().slice(0, 5000) || name,
+    ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
+    ...(p.category ? { category: [p.category, p.subcategory, p.subsubcategory].filter(Boolean).join(" > ") } : {}),
+    ...(rated.length
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: Number(avgRating(rated).toFixed(1)), reviewCount: rated.length, bestRating: 5, worstRating: 1 },
+          review: rated.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+            ...(r.text ? { reviewBody: r.text } : {}),
+            datePublished: new Date(r.createdAt).toISOString().slice(0, 10),
+          })),
+        }
+      : {}),
+  };
+  const only = p.variants.length === 1 ? p.variants[0] : null;
+  const main =
+    p.variants.length > 1
+      ? {
+          "@type": "ProductGroup",
+          ...about,
+          productGroupID: p.id.slice(0, 8),
+          ...(p.sku ? { sku: p.sku } : {}),
+          variesBy: ["https://schema.org/size"],
+          hasVariant: p.variants.map((v) => {
+            const vUrl = `${url}?v=${encodeURIComponent(v.id)}`;
+            return {
+              "@type": "Product",
+              name: `${name} - ${v.label}`,
+              size: v.label,
+              inProductGroupWithID: p.id.slice(0, 8),
+              url: vUrl,
+              ...((v.image || p.images[0]) ? { image: absoluteUrl(v.image || p.images[0]) } : {}),
+              ...(v.sku ? { sku: v.sku } : {}),
+              offers: offer(vUrl, v.price, v.inStock),
+            };
+          }),
+        }
+      : {
+          "@type": "Product",
+          ...about,
+          ...((only?.sku || p.sku) ? { sku: only?.sku || p.sku } : {}),
+          offers: offer(url, only ? only.price : p.price, only ? only.inStock : p.inStock !== false),
+        };
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Product",
-        "@id": `${url}#product`,
-        name: cleanName(p.name),
-        url,
-        image: p.images.map(absoluteUrl),
-        description: plainText(p.description).replace(/\s+/g, " ").trim().slice(0, 5000) || cleanName(p.name),
-        ...(p.sku ? { sku: p.sku } : {}),
-        ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
-        ...(p.category ? { category: [p.category, p.subcategory, p.subsubcategory].filter(Boolean).join(" > ") } : {}),
-        // one offer, or one for each variant (500 ml, Large…) with its own price and stock
-        offers: p.variants.length
-          ? {
-              "@type": "AggregateOffer",
-              url,
-              lowPrice: Math.min(...p.variants.map((v) => v.price)),
-              highPrice: p.priceTo,
-              offerCount: p.variants.length,
-              priceCurrency: "BDT",
-              availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-              offers: p.variants.map((v) => ({
-                "@type": "Offer",
-                name: `${cleanName(p.name)} - ${v.label}`,
-                url: `${url}?v=${encodeURIComponent(v.id)}`,
-                price: v.price,
-                priceCurrency: "BDT",
-                ...(v.sku ? { sku: v.sku } : {}),
-                availability: v.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-                itemCondition: "https://schema.org/NewCondition",
-                seller: { "@type": "Organization", name: shopName, url: SITE_URL },
-              })),
-            }
-          : {
-              "@type": "Offer",
-              url,
-              price: p.price,
-              priceCurrency: "BDT",
-              availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-              itemCondition: "https://schema.org/NewCondition",
-              seller: { "@type": "Organization", name: shopName, url: SITE_URL },
-            },
-        ...(rated.length
-          ? {
-              aggregateRating: { "@type": "AggregateRating", ratingValue: Number(avgRating(rated).toFixed(1)), reviewCount: rated.length, bestRating: 5, worstRating: 1 },
-              review: rated.slice(0, 5).map((r) => ({
-                "@type": "Review",
-                author: { "@type": "Person", name: r.name },
-                reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
-                ...(r.text ? { reviewBody: r.text } : {}),
-                datePublished: new Date(r.createdAt).toISOString().slice(0, 10),
-              })),
-            }
-          : {}),
-      },
+      main,
       {
         "@type": "BreadcrumbList",
         itemListElement: [

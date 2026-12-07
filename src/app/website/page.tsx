@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, BriefcaseBusiness, ChartColumn, Check, Clock, Copy, ExternalLink, Handshake, HelpCircle, ImagePlus, Landmark, LayoutGrid, LayoutTemplate, Loader2, Megaphone, MessageCircle, Palette, Pencil, Plus, QrCode, Rows3, Settings2, SquarePen, Star, Store, Trash2, Truck, BookOpen, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BriefcaseBusiness, ChartColumn, Check, Clock, Copy, ExternalLink, Handshake, HelpCircle, ImagePlus, Landmark, LayoutGrid, LayoutTemplate, Loader2, Mail, Megaphone, MessageCircle, Palette, Pencil, Plus, QrCode, Rows3, Settings2, SquarePen, Star, Store, Trash2, Truck, BookOpen, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { DEFAULT_ABOUT, DEFAULT_FAQ, DEFAULT_HOME, DEFAULT_HOURS, DEFAULT_ZONES, FEATURE_CATEGORY_IDEAS, HERO_KEYS, SHOWCASE_SOURCES, sameName, siteSettings, absolute, publicLinks } from "@/lib/site";
 import { CATEGORY_ICONS, categoryIconId, iconKey } from "@/lib/categoryIcons";
@@ -11,6 +11,7 @@ import { DELIVERY_AREAS, type DeliveryZone, type HeroShowcase, type HomeSettings
 import { SectionIcon } from "@/components/nav";
 import { BlocksEditor, HeadlinesEditor, LayoutEditor, LogoListEditor, PreviewPanel } from "@/components/website/HomeDesign";
 import { VisitorsPanel } from "@/components/website/Visitors";
+import { MessagesPanel } from "@/components/website/Messages";
 import { Button, Card, Field, Input, SectionTitle, Select, Switch, Textarea, cx, useToast } from "@/components/ui";
 
 export default function WebsitePage() {
@@ -28,7 +29,14 @@ export default function WebsitePage() {
   };
   /** Home page changes always build on the newest settings (photo uploads finish late). */
   const setHome = (fn: (h: HomeSettings) => HomeSettings) => set({ home: fn(siteSettings(latest.current).home) });
-  const [tab, setTab] = useState<"design" | "settings" | "visitors">("design");
+  const [tab, setTab] = useState<"design" | "settings" | "visitors" | "messages">("design");
+  // the new-message email links to ?tab=messages
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (new URLSearchParams(window.location.search).get("tab") === "messages") setTab("messages");
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
   const cloud = mode === "cloud";
   const heroChanged = HERO_KEYS.some((k) => JSON.stringify(s.home[k]) !== JSON.stringify(DEFAULT_HOME[k]));
 
@@ -63,6 +71,7 @@ export default function WebsitePage() {
             { id: "design", label: "Home page design", short: "Design", Icon: Palette },
             { id: "settings", label: "Store settings", short: "Settings", Icon: Settings2 },
             { id: "visitors", label: "Visitors", short: "Visitors", Icon: ChartColumn },
+            { id: "messages", label: "Messages", short: "Messages", Icon: Mail },
           ] as const
         ).map((t) => (
           <button
@@ -79,7 +88,9 @@ export default function WebsitePage() {
         ))}
       </div>
 
-      {tab === "visitors" ? (
+      {tab === "messages" ? (
+        <MessagesPanel cloud={cloud} />
+      ) : tab === "visitors" ? (
         <VisitorsPanel cloud={cloud} />
       ) : tab === "design" ? (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

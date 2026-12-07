@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { loadCatalog } from "@/lib/server/catalog";
 import { ShopBrowser } from "@/components/store/ShopBrowser";
 import { PageHead } from "@/components/store/ui";
+import { JsonLd } from "@/components/store/JsonLd";
 import { pageMetadata } from "@/lib/server/seo";
+import { SITE_URL, cleanName, productPath } from "@/lib/seo";
 import { listedProduct, type PublicProduct, sameName, tk } from "@/lib/site";
 
 /**
@@ -14,6 +16,9 @@ import { listedProduct, type PublicProduct, sameName, tk } from "@/lib/site";
 type Query = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
 
+/** A category's address: /products?category=…&sub=…&type=… */
+const at = (c: string, s = "", t = "") => `/products?category=${encodeURIComponent(c)}${s ? `&sub=${encodeURIComponent(s)}` : ""}${t ? `&type=${encodeURIComponent(t)}` : ""}`;
+
 /** The category (or sub-category, or type) the address asks for, with its products - null for the whole shop. */
 function categoryOf(products: PublicProduct[], q: Query) {
   const inCat = products.filter((p) => p.category && sameName(p.category, one(q.category)));
@@ -23,10 +28,42 @@ function categoryOf(products: PublicProduct[], q: Query) {
   const inSub = sub ? inCat.filter((p) => sameName(p.subcategory, sub)) : inCat;
   const type = (sub && one(q.type) && inSub.find((p) => sameName(p.subsubcategory, one(q.type)))?.subsubcategory) || "";
   const list = type ? inSub.filter((p) => sameName(p.subsubcategory, type)) : inSub;
-  const path = `/products?category=${encodeURIComponent(category)}${sub ? `&sub=${encodeURIComponent(sub)}` : ""}${type ? `&type=${encodeURIComponent(type)}` : ""}`;
   const prices = list.map((p) => p.price).filter((n) => n > 0);
   const brands = [...new Map(list.filter((p) => p.brand.trim()).map((p) => [p.brand.trim().toLowerCase(), p.brand.trim()])).values()];
-  return { name: type || sub || category, list, path, from: prices.length ? Math.min(...prices) : 0, brands };
+  const path = at(category, sub, type);
+  // the trail above it: Home > Shop > Fertilisers > Liquid > …, each step a page of its own
+  const trail = [
+    { name: category, path: at(category) },
+    ...(sub ? [{ name: sub, path: at(category, sub) }] : []),
+    ...(type ? [{ name: type, path: at(category, sub, type) }] : []),
+  ];
+  return { name: type || sub || category, list, path, from: prices.length ? Math.min(...prices) : 0, brands, trail };
+}
+
+/** A category page for search engines: a collection of these products, and where it sits in the shop. */
+function categoryData(cat: NonNullable<ReturnType<typeof categoryOf>>) {
+  const url = `${SITE_URL}${cat.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url,
+        url,
+        name: `${cat.name} Price in Bangladesh`,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: cat.list.length,
+          itemListElement: cat.list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}${productPath(p)}`, name: cleanName(p.name) })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [{ name: "Home", path: "/" }, { name: "Shop", path: "/products" }, ...cat.trail].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
+      },
+    ],
+  };
 }
 
 export async function generateMetadata({ searchParams }: PageProps<"/store/products">): Promise<Metadata> {
@@ -50,6 +87,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/store/produ
   const cat = categoryOf(products, q);
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
+      {cat && <JsonLd data={categoryData(cat)} />}
       {cat ? (
         <PageHead
           eyebrow="Category"

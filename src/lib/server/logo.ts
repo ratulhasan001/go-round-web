@@ -13,7 +13,8 @@ export function logoImage(logo: string) {
 /**
  * Where the public customer form loads the logo from. Inlined, a data URL is sent twice (in the HTML and again in
  * React's page data) and made up ~95% of the page, so it's served by /api/shop-logo instead. The version changes
- * with the logo, so that URL can be cached for good.
+ * with the logo (and with how it's served - "webp320" - so browsers that kept the old PNG fetch the WebP), so that
+ * URL can be cached for good.
  */
 export const logoSrc = (logo: string) =>
-  DATA_URL.test(logo) ? `/api/shop-logo?v=${createHash("sha256").update(logo).digest("hex").slice(0, 12)}` : logo;
+  DATA_URL.test(logo) ? `/api/shop-logo?v=${createHash("sha256").update(`webp320:${logo}`).digest("hex").slice(0, 12)}` : logo;

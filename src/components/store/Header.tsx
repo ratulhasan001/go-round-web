@@ -96,7 +96,7 @@ export function Header() {
               <span className="relative shrink-0">
                 <span className="absolute -inset-1 rounded-full bg-[conic-gradient(from_120deg,var(--color-sea-sprout),var(--color-sea-teal),var(--color-sea-leaf),var(--color-sea-sprout))] opacity-0 blur-[3px] transition-opacity duration-500 group-hover:opacity-70" />
                 {/* eslint-disable-next-line @next/next/no-img-element -- shop logo */}
-                <img src={shop.logo} alt="" className="relative size-9 rounded-full bg-white object-contain ring-2 ring-white transition-transform duration-500 group-hover:rotate-[-8deg] min-[400px]:size-10 sm:size-11" />
+                <img src={shop.logo} alt={`${shop.name} logo`} className="relative size-9 rounded-full bg-white object-contain ring-2 ring-white transition-transform duration-500 group-hover:rotate-[-8deg] min-[400px]:size-10 sm:size-11" />
               </span>
             )}
             <span className="truncate font-serif text-[19px] font-bold leading-none tracking-tight text-sea-ink sm:text-[23px]">{shop.name}</span>
@@ -179,7 +179,7 @@ export function Header() {
                 <span className="flex min-w-0 items-center gap-2.5">
                   {shop.logo && (
                     // eslint-disable-next-line @next/next/no-img-element -- shop logo
-                    <img src={shop.logo} alt="" className="size-10 shrink-0 rounded-full bg-white object-contain ring-1 ring-sea-line" />
+                    <img src={shop.logo} alt={`${shop.name} logo`} className="size-10 shrink-0 rounded-full bg-white object-contain ring-1 ring-sea-line" />
                   )}
                   <span className="min-w-0">
                     <span className="block truncate font-serif text-[20px] font-bold leading-tight">{shop.name}</span>

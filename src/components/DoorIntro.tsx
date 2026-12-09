@@ -149,7 +149,7 @@ function Doors({ store, logo, name }: { store: boolean; logo: string; name: stri
           <span className="gr-door__ring" />
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- the shop's logo, the same file the store's header shows
-            <img src={logo} alt="" fetchPriority="high" />
+            <img src={logo} alt={`${name} logo`} fetchPriority="high" />
           ) : (
             <span className="gr-door__name">{name}</span>
           )}

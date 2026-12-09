@@ -114,7 +114,7 @@ export function Footer({ shop, links }: { shop: PublicShop; links: Links }) {
           <div className="flex items-center gap-3">
             {shop.logo && (
               // eslint-disable-next-line @next/next/no-img-element -- shop logo
-              <img src={shop.logo} alt="" className="size-12 rounded-full object-contain" />
+              <img src={shop.logo} alt={`${shop.name} logo`} className="size-12 rounded-full object-contain" />
             )}
             <span className="font-serif text-[27px] font-bold">{shop.name}</span>
           </div>

@@ -367,7 +367,7 @@ export function HomeView({ shop, products, reviews, links: L }: { shop: PublicSh
               <div className="relative mx-auto aspect-[4/5] w-[78%] rotate-2 overflow-hidden rounded-[32px] bg-sea-paper p-8 shadow-[0_30px_60px_-30px_rgba(17,58,45,0.6)] ring-1 ring-sea-line">
                 {shop.logo && (
                   // eslint-disable-next-line @next/next/no-img-element -- shop logo
-                  <img src={shop.logo} alt="" className="size-16 rounded-full object-contain" />
+                  <img src={shop.logo} alt={`${shop.name} logo`} className="size-16 rounded-full object-contain" />
                 )}
                 <p className="mt-6 font-serif text-[30px] leading-tight">
                   Aquarium <em className="text-sea-teal">plants</em>

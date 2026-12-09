@@ -217,10 +217,6 @@ export function Footer({ shop, links }: { shop: PublicShop; links: Links }) {
           <a href="https://ratulhasan.dev" target="_blank" rel="noopener" className="inline-flex items-center gap-0.5 font-semibold underline-offset-2 hover:text-sea-ink hover:underline">
             Ratul Hasan <ArrowUpRight className="size-3" />
           </a>
-          {" · "}Website issues?{" "}
-          <a href="mailto:ratul@ratulhasan.dev" className="font-semibold underline-offset-2 hover:text-sea-ink hover:underline">
-            ratul@ratulhasan.dev
-          </a>
         </p>
       </div>
     </footer>

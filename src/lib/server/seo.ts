@@ -7,8 +7,9 @@ import { loadCatalog } from "./catalog";
 export const SHARE_IMAGE = { url: "/og.png", width: 1200, height: 630 };
 
 /** How the shop describes itself in search results when a page has nothing more specific to say. */
+// kept under 160 characters (with the tagline) so search results show it whole
 export const shopDescription = (shop: PublicShop) =>
-  `${shop.tagline}. Importer and supplier of aquarium plants, fertilisers and accessories in Bangladesh - order online, pay with bKash, Nagad or bank transfer.`;
+  `${shop.tagline}. Aquarium plants, fertilisers & accessories in Bangladesh - order online, pay by bKash, Nagad or bank transfer.`;
 
 /**
  * What people type to find a shop like this one - the `keywords` tag. Google ignores it, but Bing (and through it Yahoo,

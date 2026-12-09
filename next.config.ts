@@ -40,6 +40,16 @@ const nextConfig: NextConfig = {
         has: [{ type: "host" as const, value: host }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
+      // public/ files are otherwise sent with max-age=0, so every page view asked again for the payment logos and fonts.
+      // They hardly ever change: kept 30 days (a replaced one should get a new file name). The tab icons, a day.
+      ...["/pay/:file*", "/fonts/:file*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      })),
+      ...["/icon.png", "/apple-icon.png", "/icon-192.png", "/icon-512.png"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      })),
     ];
   },
 };

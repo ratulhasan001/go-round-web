@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { loadCatalog } from "@/lib/server/catalog";
 import { keywordsFor } from "@/lib/server/seo";
 import { storeLinks } from "@/lib/server/links";
-import { type PublicProduct, type PublicShop, avgRating, plainText, tk } from "@/lib/site";
+import { type PublicProduct, type PublicShop, avgRating, plainText, rated, tk } from "@/lib/site";
 import { SITE_URL, absoluteUrl, cleanName, findProduct, productPath, returnPolicyData } from "@/lib/seo";
 import type { PublicReview } from "@/lib/server/reviews";
 import { JsonLd } from "@/components/store/JsonLd";
@@ -90,7 +90,7 @@ function shippingFrom(shop: PublicShop) {
  * whose variants each carry their own Offer (Google's format for variants).
  */
 function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: PublicReview[]) {
-  const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
+  const withStars = rated(reviews);
   const name = cleanName(p.name);
   const shopName = shop.name;
   const shipping = shippingFrom(shop);
@@ -122,10 +122,10 @@ function productData(p: PublicProduct, url: string, shop: PublicShop, reviews: P
     description: plainText(p.description).replace(/\s+/g, " ").trim().slice(0, 5000) || name,
     ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
     ...(p.category ? { category: [p.category, p.subcategory, p.subsubcategory].filter(Boolean).join(" > ") } : {}),
-    ...(rated.length
+    ...(withStars.length
       ? {
-          aggregateRating: { "@type": "AggregateRating", ratingValue: Number(avgRating(rated).toFixed(1)), reviewCount: rated.length, bestRating: 5, worstRating: 1 },
-          review: rated.slice(0, 5).map((r) => ({
+          aggregateRating: { "@type": "AggregateRating", ratingValue: Number(avgRating(withStars).toFixed(1)), reviewCount: withStars.length, bestRating: 5, worstRating: 1 },
+          review: withStars.slice(0, 5).map((r) => ({
             "@type": "Review",
             author: { "@type": "Person", name: r.name },
             reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
@@ -207,7 +207,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         <ChevronLeft className="size-4" /> Back to shop
       </Link>
       <JsonLd data={productData(product, `${SITE_URL}${productPath(product)}`, shop, reviews)} />
-      <ProductDetail key={wanted ?? ""} p={product} variant={wanted} rating={{ avg: avgRating(reviews), count: reviews.length }} />
+      <ProductDetail key={wanted ?? ""} p={product} variant={wanted} rating={{ avg: avgRating(reviews), count: rated(reviews).length }} />
       <ProductReviews productId={product.id} initial={reviews} />
       {related.length > 0 && (
         <section className="mt-24">

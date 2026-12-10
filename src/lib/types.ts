@@ -98,7 +98,7 @@ export interface Review {
   productName?: string;
   name: string; // may be "" on an anonymous review
   anonymous?: boolean; // shown on the website as "Anonymous" (the shop still sees any name given)
-  rating: number; // 1-5
+  rating: number; // 1-5, or 0 = no stars (a review can be just words or just photos)
   text: string;
   photos?: string[]; // uploaded photo addresses (thumb() gives the small copy), at most REVIEW_PHOTOS
   approved: boolean; // shown on the website

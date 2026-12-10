@@ -553,7 +553,14 @@ export const listedProduct = (p: PublicProduct): ListedProduct => ({
 });
 
 /** Average star rating (0 when there are no reviews). */
-export const avgRating = (list: { rating: number }[]) => (list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0);
+/** The reviews that have stars (stars are optional: 0 = none). */
+export const rated = <T extends { rating: number }>(list: T[]) => list.filter((r) => r.rating >= 1 && r.rating <= 5);
+
+/** The average of the reviews that have stars (0 when none has). */
+export const avgRating = (list: { rating: number }[]) => {
+  const r = rated(list);
+  return r.length ? r.reduce((s, x) => s + x.rating, 0) / r.length : 0;
+};
 
 /** Same words, any case / spacing: "CO2 solutions" matches "Co2 Solutions". */
 export const sameName = (a: string, b: string) => a.trim().toLowerCase().replace(/\s+/g, " ") === b.trim().toLowerCase().replace(/\s+/g, " ");

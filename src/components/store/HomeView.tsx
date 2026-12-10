@@ -217,9 +217,11 @@ export function HomeView({ shop, products, reviews, links: L }: { shop: PublicSh
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <p className="flex items-center gap-2 text-[14px] font-bold text-sea-body">
-                  <Stars value={avgRating(reviews)} /> {avgRating(reviews).toFixed(1)} / 5
-                </p>
+                {avgRating(reviews) > 0 && (
+                  <p className="flex items-center gap-2 text-[14px] font-bold text-sea-body">
+                    <Stars value={avgRating(reviews)} /> {avgRating(reviews).toFixed(1)} / 5
+                  </p>
+                )}
                 <Link href={L.store("/reviews")} className={btn("outline", "sm")}>
                   All reviews <ArrowRight className="size-3.5" />
                 </Link>

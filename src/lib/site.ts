@@ -638,6 +638,9 @@ export function plainText(desc: string): string {
 export const PHOTO_BASE = `https://img.${DOMAIN}/p/`;
 
 /** A photo uploaded from the admin panel (as opposed to a data URL or a web address typed in). */
+/** Most photos one review can carry. */
+export const REVIEW_PHOTOS = 4;
+
 export const isUploadedPhoto = (src: string) => src.startsWith("/api/img/") || src.startsWith(PHOTO_BASE);
 
 /** Smaller copy of an uploaded photo for grids and thumbnails (data URLs have only one size). */

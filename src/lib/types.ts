@@ -100,6 +100,7 @@ export interface Review {
   anonymous?: boolean; // shown on the website as "Anonymous" (the shop still sees any name given)
   rating: number; // 1-5
   text: string;
+  photos?: string[]; // uploaded photo addresses (thumb() gives the small copy), at most REVIEW_PHOTOS
   approved: boolean; // shown on the website
   source: "customer" | "shop";
   createdAt: number;

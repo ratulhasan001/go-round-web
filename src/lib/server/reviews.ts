@@ -1,10 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { clean } from "@/lib/phone";
-import { siteSettings } from "@/lib/site";
+import { REVIEW_PHOTOS, isUploadedPhoto, siteSettings } from "@/lib/site";
 import type { Product, Review } from "@/lib/types";
 import { db, dbEnabled, ensureSchema } from "./db";
 import { loadShop } from "./catalog";
+import { savePhoto } from "./photoStore";
+
+/** One photo sent with a review, in both sizes, already checked to be a real JPG/PNG/WebP (see the route). */
+export type ReviewPhoto = { full: { bytes: Uint8Array<ArrayBuffer>; type: string }; thumb: { bytes: Uint8Array<ArrayBuffer>; type: string } };
 
 /** What the website shows of a review: never whether it was typed in by the shop, nor the name on an anonymous one. */
 export interface PublicReview {
@@ -14,6 +18,7 @@ export interface PublicReview {
   name: string;
   rating: number;
   text: string;
+  photos: string[];
   createdAt: number;
 }
 
@@ -24,6 +29,8 @@ const view = (r: Review): PublicReview => ({
   name: r.anonymous || !r.name.trim() ? "Anonymous" : r.name,
   rating: r.rating,
   text: r.text,
+  // only photos uploaded to the shop's own storage (never an address typed in from elsewhere)
+  photos: (r.photos ?? []).filter(isUploadedPhoto).slice(0, REVIEW_PHOTOS),
   createdAt: r.createdAt,
 });
 
@@ -44,7 +51,7 @@ const cachedReviews = unstable_cache(
           order by (data->>'createdAt')::bigint desc limit ${limit}`;
     return rows.map((r) => view(r.data));
   },
-  ["store-reviews", "1"],
+  ["store-reviews", "2"],
   { tags: [REVIEWS_TAG], revalidate: 600 },
 );
 
@@ -74,7 +81,7 @@ export class ReviewError extends Error {
 }
 
 /** A review written on the website. It goes live at once, or waits for the shop, as the Website settings say. */
-export async function addReview(body: Record<string, unknown>, opts: { hold?: boolean } = {}): Promise<{ review: PublicReview; approved: boolean }> {
+export async function addReview(body: Record<string, unknown>, opts: { hold?: boolean; photos?: ReviewPhoto[] } = {}): Promise<{ review: PublicReview; approved: boolean }> {
   // a customer can post without their name: it shows as "Anonymous" (a name typed anyway is kept for the shop only)
   const anonymous = body.anonymous === true;
   const name = clean(body.name).slice(0, 60);
@@ -91,6 +98,9 @@ export async function addReview(body: Record<string, unknown>, opts: { hold?: bo
   const [row] = productId ? await db()<{ data: Product }[]>`select data from gr_docs where kind = 'product' and id = ${productId}` : [];
   if (productId && !row) throw new ReviewError(404, { error: "not found", message: "This product isn't on the website any more." });
   const settings = siteSettings(await loadShop());
+  // saved only once everything else checks out, so a refused review leaves no stray photos behind
+  const photos: string[] = [];
+  for (const p of (opts.photos ?? []).slice(0, REVIEW_PHOTOS)) photos.push(await savePhoto(p.full, p.thumb));
   const now = Date.now();
   const review: Review = {
     id: randomUUID(),
@@ -100,6 +110,7 @@ export async function addReview(body: Record<string, unknown>, opts: { hold?: bo
     ...(anonymous ? { anonymous: true } : {}),
     rating,
     text,
+    ...(photos.length ? { photos } : {}),
     approved: settings.autoApproveReviews && !opts.hold,
     source: "customer",
     createdAt: now,

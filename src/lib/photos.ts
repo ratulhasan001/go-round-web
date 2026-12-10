@@ -57,10 +57,16 @@ async function encode(c: HTMLCanvasElement) {
   return jpg;
 }
 
+/** A photo scaled for upload: up to 1400 px, and a 480 px thumbnail (WebP, or JPEG where WebP can't be made). */
+export async function scaledPhoto(file: File): Promise<{ full: Blob; thumb: Blob }> {
+  const [full, thumb] = await Promise.all([drawScaled(file, 1400).then(encode), drawScaled(file, 480).then(encode)]);
+  return { full, thumb };
+}
+
 /** Saves one photo: to the database in cloud mode, or as a small data URL on this device. */
 export async function storePhoto(file: File, cloud: boolean): Promise<string> {
   if (!cloud) return (await drawScaled(file, 800)).toDataURL("image/jpeg", 0.8);
-  const [full, small] = await Promise.all([drawScaled(file, 1400).then(encode), drawScaled(file, 480).then(encode)]);
+  const { full, thumb: small } = await scaledPhoto(file);
   const form = new FormData();
   form.set("full", full, "full");
   form.set("thumb", small, "thumb");

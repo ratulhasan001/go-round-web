@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, LogOut } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { SettingsSearch } from "./SettingsSearch";
 import { Mark, SECTIONS, SyncDot, VisitStore, lateral, sectionIndex, syncLabel, unseenOrders } from "./nav";
 import { cx } from "./ui";
 import { isStorePath, type Area } from "@/lib/site";
@@ -110,6 +111,7 @@ function NavBar({ path }: { path: string }) {
         </Link>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:order-last lg:ml-0">
+          <SettingsSearch />
           <VisitStore compact tone="light" />
           <span className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-body ring-1 ring-line" title={syncLabel(mode, sync)}>
             <SyncDot mode={mode} sync={sync} />

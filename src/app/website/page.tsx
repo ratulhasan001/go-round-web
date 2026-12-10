@@ -12,6 +12,7 @@ import { SectionIcon } from "@/components/nav";
 import { BlocksEditor, HeadlinesEditor, LayoutEditor, LogoListEditor, PreviewPanel } from "@/components/website/HomeDesign";
 import { VisitorsPanel } from "@/components/website/Visitors";
 import { MessagesPanel } from "@/components/website/Messages";
+import { GOTO_TAB, type WebsiteTab } from "@/components/SettingsSearch";
 import { Button, Card, Field, Input, SectionTitle, Select, Switch, Textarea, cx, useToast } from "@/components/ui";
 
 export default function WebsitePage() {
@@ -29,13 +30,20 @@ export default function WebsitePage() {
   };
   /** Home page changes always build on the newest settings (photo uploads finish late). */
   const setHome = (fn: (h: HomeSettings) => HomeSettings) => set({ home: fn(siteSettings(latest.current).home) });
-  const [tab, setTab] = useState<"design" | "settings" | "visitors" | "messages">("design");
-  // the new-message email links to ?tab=messages
+  const [tab, setTab] = useState<WebsiteTab>("design");
+  // ?tab=… opens a tab (the new-message email links to ?tab=messages, the settings search to any tab), and the search
+  // asks for one while the page is open
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (new URLSearchParams(window.location.search).get("tab") === "messages") setTab("messages");
-    }, 0);
-    return () => clearTimeout(t);
+    const pick = (t: unknown) => {
+      if (t === "design" || t === "settings" || t === "visitors" || t === "messages") setTab(t);
+    };
+    const t = setTimeout(() => pick(new URLSearchParams(window.location.search).get("tab")), 0);
+    const onGoto = (e: Event) => pick((e as CustomEvent).detail);
+    window.addEventListener(GOTO_TAB, onGoto);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener(GOTO_TAB, onGoto);
+    };
   }, []);
   const cloud = mode === "cloud";
   const heroChanged = HERO_KEYS.some((k) => JSON.stringify(s.home[k]) !== JSON.stringify(DEFAULT_HOME[k]));

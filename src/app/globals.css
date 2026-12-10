@@ -2082,3 +2082,17 @@ html.gr-intro-short .gr-door__half--r {
     display: none !important;
   }
 }
+
+/* the admin settings search lights up the section it opened (SettingsSearch.tsx) */
+.settings-hit {
+  animation: settings-hit 2.2s ease-out;
+}
+@keyframes settings-hit {
+  0%,
+  35% {
+    box-shadow: 0 0 0 3px rgb(31 127 168 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgb(31 127 168 / 0);
+  }
+}

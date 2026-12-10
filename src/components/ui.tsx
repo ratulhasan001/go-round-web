@@ -48,9 +48,12 @@ export function Card({ className, children, ...p }: React.HTMLAttributes<HTMLDiv
   );
 }
 
+/** The anchor of a settings section, from its title (the settings search jumps to it: src/components/SettingsSearch.tsx). */
+export const sectionAnchor = (title: string) => `s-${title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
 export function SectionTitle({ icon, title, hint, action }: { icon?: React.ReactNode; title: string; hint?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div id={sectionAnchor(title)} className="mb-4 flex scroll-mt-[calc(var(--nav-h,0px)+1.5rem)] items-start justify-between gap-3">
       <div className="flex items-start gap-3">
         {icon ? <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-soft text-brand">{icon}</div> : null}
         <div>

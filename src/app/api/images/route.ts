@@ -1,13 +1,12 @@
-import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { adminAuthed } from "@/lib/server/auth";
 import { db, dbEnabled, ensureSchema } from "@/lib/server/db";
-import { deletePhoto, putPhoto, r2Enabled } from "@/lib/server/r2";
+import { PHOTO_TYPES as TYPES, savePhoto } from "@/lib/server/photoStore";
+import { deletePhoto, r2Enabled } from "@/lib/server/r2";
 import { PHOTO_BASE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const TYPES = ["image/webp", "image/jpeg", "image/png"];
 // the browser scales every photo down before upload (any original size is fine), so this only stops abuse
 const MAX = 8 * 1024 * 1024;
 
@@ -25,16 +24,8 @@ export async function POST(req: Request) {
   if (!(full instanceof Blob) || !(small instanceof Blob)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   if (![full, small].every((b) => TYPES.includes(b.type) && b.size > 0 && b.size <= MAX)) return NextResponse.json({ error: "Use a JPG, PNG or WebP photo." }, { status: 415 });
   try {
-    let id = randomBytes(12).toString("base64url");
-    while (id.endsWith("-t")) id = randomBytes(12).toString("base64url"); // "-t" marks the small copy (thumb())
     const [a, b] = await Promise.all([full.arrayBuffer(), small.arrayBuffer()]);
-    if (r2Enabled()) {
-      await Promise.all([putPhoto(id, new Uint8Array(a), full.type), putPhoto(`${id}-t`, new Uint8Array(b), small.type)]);
-      return NextResponse.json({ url: `${PHOTO_BASE}${id}` });
-    }
-    await ensureSchema();
-    await db()`insert into gr_images (id, mime, bytes) values (${id}, ${full.type}, ${Buffer.from(a)}), (${id + "-t"}, ${small.type}, ${Buffer.from(b)})`;
-    return NextResponse.json({ url: `/api/img/${id}` });
+    return NextResponse.json({ url: await savePhoto({ bytes: new Uint8Array(a), type: full.type }, { bytes: new Uint8Array(b), type: small.type }) });
   } catch (e) {
     console.error("POST /api/images failed", e);
     return NextResponse.json({ error: "database unavailable" }, { status: 503 });

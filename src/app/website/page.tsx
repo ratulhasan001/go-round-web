@@ -835,7 +835,7 @@ function FeaturedEditor({
 function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) => void }) {
   const { reviews, setReviews, products, mode } = useStore();
   const toast = useToast();
-  const [draft, setDraft] = useState({ productId: "", name: "", anonymous: false, rating: 5, text: "", photos: [] as string[] });
+  const [draft, setDraft] = useState({ productId: "", name: "", anonymous: false, rating: 0, text: "", photos: [] as string[] });
   const [uploading, setUploading] = useState(0);
   const [dragging, setDragging] = useState(false);
   const pickRef = useRef<HTMLInputElement>(null);
@@ -883,8 +883,10 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
           const p = products.find((x) => x.id === draft.productId);
           const now = Date.now();
           if (uploading) return toast("Wait for the photos to finish uploading", "err");
+          // everything is optional, but not all at once
+          if (!draft.rating && !draft.text.trim() && !draft.photos.length) return toast("Add stars, what they said or a photo", "err");
           setReviews([{ id: uid(), productId: draft.productId, ...(p ? { productName: p.name.trim() } : {}), name: draft.name.trim(), ...(draft.anonymous || !draft.name.trim() ? { anonymous: true } : {}), rating: draft.rating, text: draft.text.trim(), ...(draft.photos.length ? { photos: draft.photos } : {}), approved: true, source: "shop", createdAt: now, updatedAt: now }, ...reviews]);
-          setDraft({ productId: draft.productId, name: "", anonymous: false, rating: 5, text: "", photos: [] });
+          setDraft({ productId: draft.productId, name: "", anonymous: false, rating: 0, text: "", photos: [] });
           toast("Review added");
         }}
       >
@@ -967,10 +969,11 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
         <div className="flex items-center justify-between gap-2 sm:col-span-2">
           <span className="flex" role="radiogroup" aria-label="Rating">
             {[1, 2, 3, 4, 5].map((i) => (
-              <button key={i} type="button" role="radio" aria-checked={draft.rating === i} aria-label={`${i} stars`} onClick={() => setDraft({ ...draft, rating: i })} className="grid size-9 place-items-center">
+              <button key={i} type="button" role="radio" aria-checked={draft.rating === i} aria-label={`${i} stars`} onClick={() => setDraft({ ...draft, rating: draft.rating === i ? 0 : i })} className="grid size-9 place-items-center">
                 <Star className={cx("size-5", i <= draft.rating ? "fill-amber-400 text-amber-400" : "text-faint")} />
               </button>
             ))}
+            <span className="ml-1 self-center text-[12px] text-muted">{draft.rating ? "tap again to clear" : "stars (optional)"}</span>
           </span>
           <Button size="sm" variant="primary" type="submit">
             <Plus className="size-3.5" /> Add review
@@ -985,13 +988,13 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-[13px]">
-                    <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+                    {r.rating > 0 ? <span className="text-amber-500">{"★".repeat(r.rating)}</span> : <span className="text-faint">No stars</span>}
                     <b>{r.anonymous || !r.name.trim() ? (r.name.trim() ? `${r.name} (shown as Anonymous)` : "Anonymous") : r.name}</b>
                     <span className="text-muted">
                       {r.productName || "Shop"} · {new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {r.source === "shop" ? "added by you" : "from the website"}
                     </span>
                   </p>
-                  {r.text ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13.5px] text-body">{r.text}</p> : <p className="mt-1 text-[12.5px] italic text-faint">Stars only, no words</p>}
+                  {r.text ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13.5px] text-body">{r.text}</p> : <p className="mt-1 text-[12.5px] italic text-faint">No words</p>}
                   {r.name.trim() && (
                     <label className="mt-1 flex w-fit cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-muted">
                       <input type="checkbox" checked={!!r.anonymous} onChange={(e) => save(r.id, { anonymous: e.target.checked })} className="size-3.5 accent-[#113A2D]" />

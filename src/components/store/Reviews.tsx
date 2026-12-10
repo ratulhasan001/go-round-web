@@ -46,7 +46,7 @@ export function ReviewCard({ r, showProduct }: { r: PublicReview; showProduct?: 
   return (
     <figure className="flex h-full flex-col rounded-[22px] border border-sea-line bg-sea-paper p-5">
       <Stars value={r.rating} />
-      <blockquote className="mt-3 flex-1 whitespace-pre-line text-[14.5px] leading-relaxed text-sea-body">{r.text}</blockquote>
+      {r.text ? <blockquote className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-sea-body">{r.text}</blockquote> : null}
       {photos.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {photos.map((src, i) => (
@@ -58,6 +58,7 @@ export function ReviewCard({ r, showProduct }: { r: PublicReview; showProduct?: 
         </div>
       )}
       {open && <PhotoViewer src={open} onClose={() => setOpen("")} />}
+      <span className="flex-1" aria-hidden />
       <figcaption className="mt-4 text-[13px]">
         <span className="font-extrabold text-sea-ink">{r.name}</span>
         <span className="text-sea-muted"> · {when(r.createdAt)}</span>
@@ -182,13 +183,13 @@ export function ProductReviews({ productId, initial, page }: { productId: string
             </div>
           </SeaField>
           <div>
-            <SeaField label={f.anonymous ? "Your name (not shown)" : "Your name"} error={errors.name} htmlFor="r-name">
+            <SeaField label={f.anonymous ? "Your name (optional, not shown)" : "Your name (optional)"} error={errors.name} htmlFor="r-name">
               <SeaInput
                 id="r-name"
                 value={f.name}
                 onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))}
                 autoComplete="name"
-                placeholder={f.anonymous ? "Optional - only we see it" : undefined}
+                placeholder={f.anonymous ? "Only we see it" : "Leave empty to post as Anonymous"}
                 invalid={!!errors.name}
               />
             </SeaField>
@@ -206,7 +207,7 @@ export function ProductReviews({ productId, initial, page }: { productId: string
               Post anonymously
             </label>
           </div>
-          <SeaField label="Your review" error={errors.text} className="sm:col-span-2" htmlFor="r-text">
+          <SeaField label="Your review (optional)" error={errors.text} className="sm:col-span-2" htmlFor="r-text">
             <SeaTextarea id="r-text" rows={4} value={f.text} onChange={(e) => setF((x) => ({ ...x, text: e.target.value }))} placeholder={page ? "How was your order, the products and our service?" : "How did it work in your tank?"} invalid={!!errors.text} />
           </SeaField>
           <SeaField label={`Photos (optional, up to ${REVIEW_PHOTOS})`} error={errors.photos} className="sm:col-span-2">

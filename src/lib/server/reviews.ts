@@ -82,16 +82,16 @@ export class ReviewError extends Error {
 
 /** A review written on the website. It goes live at once, or waits for the shop, as the Website settings say. */
 export async function addReview(body: Record<string, unknown>, opts: { hold?: boolean; photos?: ReviewPhoto[] } = {}): Promise<{ review: PublicReview; approved: boolean }> {
-  // a customer can post without their name: it shows as "Anonymous" (a name typed anyway is kept for the shop only)
+  // a customer can post without their name, or tick "anonymous": it shows as "Anonymous" (a name typed anyway is kept
+  // for the shop only)
   const anonymous = body.anonymous === true;
   const name = clean(body.name).slice(0, 60);
   const text = String(body.text ?? "").trim().replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 1000);
   const rating = Math.round(Number(body.rating));
   const productId = typeof body.productId === "string" ? body.productId.slice(0, 100) : "";
   const fields: Record<string, string> = {};
-  if (!anonymous && name.length < 2) fields.name = "Please enter your name, or post anonymously.";
+  // only the stars are needed: a review without a name shows as "Anonymous", and the words are optional too
   if (!(rating >= 1 && rating <= 5)) fields.rating = "Please pick 1 to 5 stars.";
-  if (text.length < 3) fields.text = "Please write a few words.";
   if (Object.keys(fields).length) throw new ReviewError(422, { error: "invalid", fields });
 
   await ensureSchema();

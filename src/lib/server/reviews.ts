@@ -87,11 +87,12 @@ export async function addReview(body: Record<string, unknown>, opts: { hold?: bo
   const anonymous = body.anonymous === true;
   const name = clean(body.name).slice(0, 60);
   const text = String(body.text ?? "").trim().replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 1000);
-  const rating = Math.round(Number(body.rating));
+  const rating = Math.round(Number(body.rating) || 0);
   const productId = typeof body.productId === "string" ? body.productId.slice(0, 100) : "";
   const fields: Record<string, string> = {};
-  // only the stars are needed: a review without a name shows as "Anonymous", and the words are optional too
-  if (!(rating >= 1 && rating <= 5)) fields.rating = "Please pick 1 to 5 stars.";
+  // everything is optional - stars, words, photos and the name (no name shows as "Anonymous") - but not all at once
+  if (!(rating >= 0 && rating <= 5)) fields.rating = "Please pick 1 to 5 stars.";
+  else if (!rating && !text && !opts.photos?.length) fields.form = "Please add stars, a few words or a photo.";
   if (Object.keys(fields).length) throw new ReviewError(422, { error: "invalid", fields });
 
   await ensureSchema();

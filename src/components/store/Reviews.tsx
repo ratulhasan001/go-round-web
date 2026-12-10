@@ -45,10 +45,10 @@ export function ReviewCard({ r, showProduct }: { r: PublicReview; showProduct?: 
   const photos = r.photos ?? []; // (cards cached before photos existed have none)
   return (
     <figure className="flex h-full flex-col rounded-[22px] border border-sea-line bg-sea-paper p-5">
-      <Stars value={r.rating} />
-      {r.text ? <blockquote className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-sea-body">{r.text}</blockquote> : null}
+      {r.rating > 0 && <Stars value={r.rating} className="mb-3" />}
+      {r.text ? <blockquote className="whitespace-pre-line text-[14.5px] leading-relaxed text-sea-body">{r.text}</blockquote> : null}
       {photos.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className={cx("flex flex-wrap gap-2", (r.rating > 0 || r.text) && "mt-3")}>
           {photos.map((src, i) => (
             <button key={src} type="button" onClick={() => setOpen(src)} className="size-16 overflow-hidden rounded-xl border border-sea-line bg-sea-sand/40 transition hover:opacity-90" aria-label={`Open photo ${i + 1}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- customer's uploaded photo */}
@@ -153,7 +153,12 @@ export function ProductReviews({ productId, initial, page }: { productId: string
           <p className="mt-2 flex items-center gap-2 text-[14px] font-semibold text-sea-body">
             {list.length ? (
               <>
-                <Stars value={avg} /> {avg.toFixed(1)} out of 5 · {list.length} review{list.length === 1 ? "" : "s"}
+                {avg > 0 && (
+                  <>
+                    <Stars value={avg} /> {avg.toFixed(1)} out of 5 ·
+                  </>
+                )}{" "}
+                {list.length} review{list.length === 1 ? "" : "s"}
               </>
             ) : (
               "No reviews yet - be the first to share how it went."
@@ -173,10 +178,10 @@ export function ProductReviews({ productId, initial, page }: { productId: string
       )}
       {open && (
         <form onSubmit={submit} noValidate className="mt-6 grid gap-4 rounded-[24px] border border-sea-line bg-sea-paper p-5 sm:grid-cols-2 sm:p-6">
-          <SeaField label="Your rating" error={errors.rating} className="sm:col-span-2">
+          <SeaField label="Your rating (optional)" hint={f.rating ? "Tap the same star again to clear it" : undefined} error={errors.rating} className="sm:col-span-2">
             <div className="flex gap-1" role="radiogroup" aria-label="Rating">
               {[1, 2, 3, 4, 5].map((i) => (
-                <button key={i} type="button" role="radio" aria-checked={f.rating === i} aria-label={`${i} star${i === 1 ? "" : "s"}`} onClick={() => setF((x) => ({ ...x, rating: i }))} className="grid size-11 place-items-center rounded-full transition hover:bg-sea-sand/60 active:scale-90">
+                <button key={i} type="button" role="radio" aria-checked={f.rating === i} aria-label={`${i} star${i === 1 ? "" : "s"}`} onClick={() => setF((x) => ({ ...x, rating: x.rating === i ? 0 : i }))} className="grid size-11 place-items-center rounded-full transition hover:bg-sea-sand/60 active:scale-90">
                   <Star className={cx("size-7", i <= f.rating ? "fill-amber-400 text-amber-400" : "text-sea-muted")} />
                 </button>
               ))}

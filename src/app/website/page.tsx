@@ -827,7 +827,7 @@ function FeaturedEditor({
 function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) => void }) {
   const { reviews, setReviews, products, mode } = useStore();
   const toast = useToast();
-  const [draft, setDraft] = useState({ productId: "", name: "", rating: 5, text: "", photos: [] as string[] });
+  const [draft, setDraft] = useState({ productId: "", name: "", anonymous: false, rating: 5, text: "", photos: [] as string[] });
   const [uploading, setUploading] = useState(0);
   const [dragging, setDragging] = useState(false);
   const pickRef = useRef<HTMLInputElement>(null);
@@ -872,12 +872,11 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
         className="mt-4 grid gap-2 rounded-2xl border border-line p-3 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!draft.name.trim() || !draft.text.trim()) return toast("Add the customer's name and what they said", "err");
           const p = products.find((x) => x.id === draft.productId);
           const now = Date.now();
           if (uploading) return toast("Wait for the photos to finish uploading", "err");
-          setReviews([{ id: uid(), productId: draft.productId, ...(p ? { productName: p.name.trim() } : {}), name: draft.name.trim(), rating: draft.rating, text: draft.text.trim(), ...(draft.photos.length ? { photos: draft.photos } : {}), approved: true, source: "shop", createdAt: now, updatedAt: now }, ...reviews]);
-          setDraft({ productId: draft.productId, name: "", rating: 5, text: "", photos: [] });
+          setReviews([{ id: uid(), productId: draft.productId, ...(p ? { productName: p.name.trim() } : {}), name: draft.name.trim(), ...(draft.anonymous || !draft.name.trim() ? { anonymous: true } : {}), rating: draft.rating, text: draft.text.trim(), ...(draft.photos.length ? { photos: draft.photos } : {}), approved: true, source: "shop", createdAt: now, updatedAt: now }, ...reviews]);
+          setDraft({ productId: draft.productId, name: "", anonymous: false, rating: 5, text: "", photos: [] });
           toast("Review added");
         }}
       >
@@ -890,8 +889,15 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
             </option>
           ))}
         </Select>
-        <Input value={draft.name} placeholder="Customer name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-        <Textarea className="sm:col-span-2" rows={2} value={draft.text} placeholder="What they said" onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
+        <div>
+          <Input value={draft.name} placeholder={draft.anonymous ? "Customer name (optional, not shown)" : "Customer name (optional)"} aria-label="Customer name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          {/* an empty name is shown as "Anonymous" too */}
+          <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-body">
+            <input type="checkbox" checked={draft.anonymous} onChange={(e) => setDraft({ ...draft, anonymous: e.target.checked })} className="size-4 accent-[#113A2D]" />
+            Show as Anonymous on the website
+          </label>
+        </div>
+        <Textarea className="sm:col-span-2" rows={2} value={draft.text} placeholder="What they said (optional)" aria-label="What they said" onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
         {/* photos the customer sent: drag them in or pick them */}
         <div
           onDragOver={(e) => {
@@ -972,12 +978,18 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-[13px]">
                     <span className="text-amber-500">{"★".repeat(r.rating)}</span>
-                    <b>{r.anonymous ? (r.name.trim() ? `${r.name} (shown as Anonymous)` : "Anonymous") : r.name}</b>
+                    <b>{r.anonymous || !r.name.trim() ? (r.name.trim() ? `${r.name} (shown as Anonymous)` : "Anonymous") : r.name}</b>
                     <span className="text-muted">
                       {r.productName || "Shop"} · {new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {r.source === "shop" ? "added by you" : "from the website"}
                     </span>
                   </p>
-                  <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13.5px] text-body">{r.text}</p>
+                  {r.text ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13.5px] text-body">{r.text}</p> : <p className="mt-1 text-[12.5px] italic text-faint">Stars only, no words</p>}
+                  {r.name.trim() && (
+                    <label className="mt-1 flex w-fit cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-muted">
+                      <input type="checkbox" checked={!!r.anonymous} onChange={(e) => save(r.id, { anonymous: e.target.checked })} className="size-3.5 accent-[#113A2D]" />
+                      Show as Anonymous
+                    </label>
+                  )}
                   {!!r.photos?.length && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {r.photos.map((src, i) => (

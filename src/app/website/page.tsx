@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, BriefcaseBusiness, ChartColumn, Check, Clock, Copy, ExternalLink, Handshake, HelpCircle, ImagePlus, Landmark, LayoutGrid, LayoutTemplate, Loader2, Mail, Megaphone, MessageCircle, Palette, Pencil, Plus, QrCode, Rows3, Settings2, SquarePen, Star, Store, Trash2, Truck, BookOpen, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { DEFAULT_ABOUT, DEFAULT_FAQ, DEFAULT_HOME, DEFAULT_HOURS, DEFAULT_ZONES, FEATURE_CATEGORY_IDEAS, HERO_KEYS, SHOWCASE_SOURCES, sameName, siteSettings, absolute, publicLinks } from "@/lib/site";
+import { DEFAULT_ABOUT, DEFAULT_FAQ, DEFAULT_HOME, DEFAULT_HOURS, DEFAULT_ZONES, FEATURE_CATEGORY_IDEAS, HERO_KEYS, SHOWCASE_SOURCES, REVIEW_PHOTOS, sameName, siteSettings, absolute, publicLinks, thumb } from "@/lib/site";
 import { CATEGORY_ICONS, categoryIconId, iconKey } from "@/lib/categoryIcons";
-import { forget, storePhoto } from "@/lib/photos";
+import { forget, imageFiles, storePhoto } from "@/lib/photos";
 import { uid } from "@/lib/calc";
 import { DELIVERY_AREAS, type DeliveryZone, type HeroShowcase, type HomeSettings, type Review, type SiteSettings, type BankAccount } from "@/lib/types";
 import { SectionIcon } from "@/components/nav";
@@ -827,7 +827,30 @@ function FeaturedEditor({
 function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) => void }) {
   const { reviews, setReviews, products, mode } = useStore();
   const toast = useToast();
-  const [draft, setDraft] = useState({ productId: "", name: "", rating: 5, text: "" });
+  const [draft, setDraft] = useState({ productId: "", name: "", rating: 5, text: "", photos: [] as string[] });
+  const [uploading, setUploading] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const pickRef = useRef<HTMLInputElement>(null);
+  /** Uploads photos for the review being typed (they are saved at once; Add review attaches them). */
+  const addPhotos = async (files: Iterable<File>) => {
+    const imgs = imageFiles(files);
+    if (!imgs.length) return toast("Drop photos (JPG, PNG, WebP or HEIC)", "err");
+    const room = REVIEW_PHOTOS - draft.photos.length - uploading;
+    if (imgs.length > room) toast(`Up to ${REVIEW_PHOTOS} photos per review`, "err");
+    const take = imgs.slice(0, Math.max(0, room));
+    setUploading((n) => n + take.length);
+    await Promise.all(
+      take.map(async (f) => {
+        try {
+          const url = await storePhoto(f, mode === "cloud");
+          setDraft((d) => ({ ...d, photos: [...d.photos, url] }));
+        } catch {
+          toast(`Couldn't upload ${f.name || "a photo"}`, "err");
+        }
+        setUploading((n) => n - 1);
+      }),
+    );
+  };
   const sorted = [...reviews].sort((a, b) => Number(a.approved) - Number(b.approved) || b.createdAt - a.createdAt);
   const pending = reviews.filter((r) => !r.approved).length;
   const save = (id: string, p: Partial<Review>) => setReviews(reviews.map((r) => (r.id === id ? { ...r, ...p, updatedAt: Date.now() } : r)));
@@ -852,8 +875,9 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
           if (!draft.name.trim() || !draft.text.trim()) return toast("Add the customer's name and what they said", "err");
           const p = products.find((x) => x.id === draft.productId);
           const now = Date.now();
-          setReviews([{ id: uid(), productId: draft.productId, ...(p ? { productName: p.name.trim() } : {}), name: draft.name.trim(), rating: draft.rating, text: draft.text.trim(), approved: true, source: "shop", createdAt: now, updatedAt: now }, ...reviews]);
-          setDraft({ productId: draft.productId, name: "", rating: 5, text: "" });
+          if (uploading) return toast("Wait for the photos to finish uploading", "err");
+          setReviews([{ id: uid(), productId: draft.productId, ...(p ? { productName: p.name.trim() } : {}), name: draft.name.trim(), rating: draft.rating, text: draft.text.trim(), ...(draft.photos.length ? { photos: draft.photos } : {}), approved: true, source: "shop", createdAt: now, updatedAt: now }, ...reviews]);
+          setDraft({ productId: draft.productId, name: "", rating: 5, text: "", photos: [] });
           toast("Review added");
         }}
       >
@@ -868,6 +892,64 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
         </Select>
         <Input value={draft.name} placeholder="Customer name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
         <Textarea className="sm:col-span-2" rows={2} value={draft.text} placeholder="What they said" onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
+        {/* photos the customer sent: drag them in or pick them */}
+        <div
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault(); // (otherwise the browser opens the file)
+            e.dataTransfer.dropEffect = "copy";
+            setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+          }}
+          onDrop={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault();
+            setDragging(false);
+            void addPhotos(e.dataTransfer.files);
+          }}
+          className={cx("flex flex-wrap gap-2 rounded-xl border-2 border-dashed p-2 transition sm:col-span-2", dragging ? "border-aqua-deep bg-aqua-soft" : "border-line")}
+        >
+          {draft.photos.map((src, i) => (
+            <div key={src} className="relative size-16 overflow-hidden rounded-lg border border-line bg-canvas">
+              {/* eslint-disable-next-line @next/next/no-img-element -- uploaded review photo */}
+              <img src={thumb(src)} alt="" className="size-full object-cover" />
+              <button
+                type="button"
+                onClick={() => {
+                  forget(src);
+                  setDraft((d) => ({ ...d, photos: d.photos.filter((x) => x !== src) }));
+                }}
+                className="absolute right-0.5 top-0.5 grid size-6 place-items-center rounded-full bg-white/90 text-red-600 shadow"
+                aria-label={`Remove photo ${i + 1}`}
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          ))}
+          {Array.from({ length: uploading }, (_, i) => (
+            <div key={`up${i}`} className="grid size-16 place-items-center rounded-lg border border-line bg-canvas">
+              <Loader2 className="size-5 animate-spin text-aqua-deep" />
+            </div>
+          ))}
+          {draft.photos.length + uploading < REVIEW_PHOTOS && (
+            <button type="button" onClick={() => pickRef.current?.click()} className="flex min-h-16 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-[13px] font-semibold text-muted transition hover:bg-aqua-soft hover:text-aqua-deep">
+              <ImagePlus className="size-4" /> {dragging ? "Drop the photos here" : `Photos (optional, up to ${REVIEW_PHOTOS}) - click or drag & drop`}
+            </button>
+          )}
+          <input
+            ref={pickRef}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(e) => {
+              if (e.target.files) void addPhotos([...e.target.files]);
+              e.target.value = "";
+            }}
+          />
+        </div>
         <div className="flex items-center justify-between gap-2 sm:col-span-2">
           <span className="flex" role="radiogroup" aria-label="Rating">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -896,9 +978,38 @@ function ReviewsEditor({ auto, onAuto }: { auto: boolean; onAuto: (v: boolean) =
                     </span>
                   </p>
                   <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13.5px] text-body">{r.text}</p>
+                  {!!r.photos?.length && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {r.photos.map((src, i) => (
+                        <div key={src} className="relative size-14 overflow-hidden rounded-lg border border-line bg-canvas">
+                          <a href={src} target="_blank" rel="noreferrer" aria-label={`Open photo ${i + 1}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- uploaded review photo */}
+                            <img src={thumb(src)} alt="" className="size-full object-cover" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              forget(src);
+                              save(r.id, { photos: r.photos!.filter((x) => x !== src) });
+                            }}
+                            className="absolute right-0.5 top-0.5 grid size-5 place-items-center rounded-full bg-white/90 text-red-600 shadow"
+                            aria-label={`Remove photo ${i + 1}`}
+                            title="Remove photo"
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <Switch checked={r.approved} label={r.approved ? "Shown on the website" : "Approve"} onChange={(v) => save(r.id, { approved: v })} />
-                <button type="button" onClick={() => setReviews(reviews.filter((x) => x.id !== r.id))} className="grid size-9 shrink-0 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600" aria-label="Delete review">
+                <button
+                  type="button"
+                  onClick={() => {
+                    r.photos?.forEach(forget);
+                    setReviews(reviews.filter((x) => x.id !== r.id));
+                  }} className="grid size-9 shrink-0 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600" aria-label="Delete review">
                   <Trash2 className="size-4" />
                 </button>
               </div>

@@ -56,7 +56,7 @@ export default function ResetPage() {
   };
 
   return (
-    <LoginShell>
+    <LoginShell lit={state === "done"}>
       <LoginBadge error={state === "bad"} className={state === "done" ? "animate-pin-unlock" : ""}>
         <KeyRound className="size-7" strokeWidth={2.2} />
       </LoginBadge>

@@ -294,7 +294,7 @@ export default function LoginPage() {
           : "Enter the admin email and password to continue";
 
   return (
-    <LoginShell>
+    <LoginShell lit={status === "success"}>
         <LoginBadge error={status === "error"} halo={status === "idle"} className={status === "success" ? "animate-pin-unlock" : status === "error" ? "animate-pin-wobble" : ""}>
           <Lock className="size-7" strokeWidth={2.2} />
         </LoginBadge>

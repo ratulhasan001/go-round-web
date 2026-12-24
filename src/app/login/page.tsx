@@ -301,7 +301,7 @@ export default function LoginPage() {
 
         <div className={loginEyebrow}>{ticket ? "Step 2 of 2" : "Restricted access"}</div>
         <h1 className="text-center font-[family-name:var(--font-bricolage)] text-3xl font-extrabold tracking-[-0.02em]">{title}</h1>
-        <p className="mt-1.5 text-center text-[14px] text-[#b9d8c9]/75">{hint}</p>
+        <p className="mt-1.5 text-center text-[14px] text-[#cfe5da]">{hint}</p>
         {idle && !ticket && status !== "success" && (
           <p role="status" className="mx-auto mt-3 max-w-xs rounded-xl bg-white/5 px-3 py-2 text-center text-[13px] text-[#b9d8c9]">
             You were logged out after {ADMIN_IDLE_MINUTES} minutes without using the panel.
@@ -502,8 +502,8 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between gap-3 pt-3">
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-[#b9d8c9]">
-                <input type="checkbox" checked={remember} disabled={busy} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[#7fd1ae]" />
+              <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-[#cfe5da]">
+                <input type="checkbox" checked={remember} disabled={busy} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[#8cc556]" />
                 Remember me
               </label>
               <button type="button" className={`${linkBtn} shrink-0`} onClick={() => showForgot(true)}>

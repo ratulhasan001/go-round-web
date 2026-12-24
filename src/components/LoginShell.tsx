@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { DeepWater } from "./DeepWater";
 
-/** The deep-water backdrop and glass card of the login pages. */
-export function LoginShell({ children }: { children: React.ReactNode }) {
+/** The deep-water backdrop and glass card of the login pages. `lit`: logged in, so more light pours in. */
+export function LoginShell({ children, lit = false }: { children: React.ReactNode; lit?: boolean }) {
   const card = useRef<HTMLElement>(null);
 
   // the card leans a little towards the mouse, and lies flat while the mouse is on it, so typing and clicking stay steady
@@ -23,7 +23,7 @@ export function LoginShell({ children }: { children: React.ReactNode }) {
 
   return (
     <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-3.5 py-6 text-white sm:px-5 sm:py-10">
-      <DeepWater />
+      <DeepWater lit={lit} />
       <div className="animate-fade-up relative w-full max-w-[412px] [perspective:1400px]">
         <section ref={card} className="login-card relative rounded-[32px] px-6 pb-7 pt-8 transition-transform duration-500 ease-out sm:px-9">
           {children}

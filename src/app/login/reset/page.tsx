@@ -66,11 +66,11 @@ export default function ResetPage() {
       </h1>
 
       {state === "checking" && (
-        <p className="mt-6 flex items-center justify-center gap-2 text-[14px] text-[#b9d8c9]/75">
+        <p className="mt-6 flex items-center justify-center gap-2 text-[14px] text-[#cfe5da]">
           <Loader2 className="size-4 animate-spin" /> Checking the link…
         </p>
       )}
-      {state === "done" && <p className="mt-2 text-center text-[14px] text-[#b9d8c9]/75">Your new password is set. Every other device was logged out. Opening…</p>}
+      {state === "done" && <p className="mt-2 text-center text-[14px] text-[#cfe5da]">Your new password is set. Every other device was logged out. Opening…</p>}
       {state === "bad" && (
         <div className="mt-6 text-center">
           <p className="text-[14px] font-semibold text-red-300">{error}</p>
@@ -81,7 +81,7 @@ export default function ResetPage() {
       )}
       {state === "ready" && (
         <form onSubmit={submit} className="mt-6 grid gap-4">
-          <p className="text-center text-[14px] text-[#b9d8c9]/75">At least {MIN} characters. A short sentence of 4 or 5 words is easy to remember.</p>
+          <p className="text-center text-[14px] text-[#cfe5da]">At least {MIN} characters. A short sentence of 4 or 5 words is easy to remember.</p>
           <div>
             <label htmlFor="new" className={loginLabel}>
               New password

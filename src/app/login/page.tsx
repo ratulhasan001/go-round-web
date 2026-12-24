@@ -313,7 +313,8 @@ export default function LoginPage() {
             <label htmlFor="code" className={loginLabel}>
               {recovery ? "Recovery code" : "6-digit code"}
             </label>
-            <div className={`${field} ${status === "error" ? "animate-pin-shake border-red-400" : "border-white/15"}`}>
+            <div className={recovery ? `${field} ${status === "error" ? "animate-pin-shake border-red-400" : "border-white/15"}` : `group relative ${status === "error" ? "animate-pin-shake" : ""}`}>
+              {!recovery && <CodeBoxes code={code} error={status === "error"} />}
               <input
                 ref={codeInput}
                 id="code"
@@ -332,8 +333,9 @@ export default function LoginPage() {
                   setCode(recovery ? e.target.value : e.target.value.replace(/\D/g, ""));
                   setError("");
                 }}
-                className={`${inputCls} text-center font-mono text-[22px] tracking-[0.3em]`}
-                placeholder={recovery ? "xxxxx-xxxxx" : "000000"}
+                // the 6-digit code shows in the boxes; the real field lies over them, unseen, so pasting and autofill work as usual
+                className={recovery ? `${inputCls} text-center font-mono text-[22px] tracking-[0.3em]` : "absolute inset-0 size-full cursor-text text-[16px] opacity-0"}
+                placeholder={recovery ? "xxxxx-xxxxx" : undefined}
               />
             </div>
             <div className="min-h-7 pt-2.5 text-center text-[13px] font-semibold text-red-300" role="alert">
@@ -540,6 +542,24 @@ export default function LoginPage() {
           </form>
         )}
     </LoginShell>
+  );
+}
+
+/** Six boxes that show the code as it is typed. */
+function CodeBoxes({ code, error }: { code: string; error: boolean }) {
+  return (
+    <div className="grid grid-cols-6 gap-2" aria-hidden>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span
+          key={i}
+          className={`grid h-16 place-items-center rounded-2xl border-2 bg-[#04151180] text-[26px] font-bold transition ${
+            error ? "border-red-400" : `border-white/15 ${i === Math.min(code.length, 5) ? "group-focus-within:border-[#8cc556] group-focus-within:ring-4 group-focus-within:ring-[#8cc556]/15" : ""}`
+          }`}
+        >
+          {code[i]}
+        </span>
+      ))}
+    </div>
   );
 }
 

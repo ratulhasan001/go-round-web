@@ -527,11 +527,11 @@ export default function LoginPage() {
             {/* in the card's top corners, either side of the lock; last in the form, so Tab still goes through the fields first */}
             {passkeys && (
               <button type="button" onClick={passkeyLogin} disabled={busy} aria-label="Log in with a passkey" className={`${corner} left-5 border border-white/15 bg-white/[0.06] text-white hover:border-[#8cc556]/50 hover:bg-white/[0.1]`}>
-                <Fingerprint className="size-[18px] text-[#8cc556]" /> Passkey
+                <Fingerprint className="size-[18px] text-[#8cc556] max-[385px]:hidden" /> Passkey
               </button>
             )}
             <button type="submit" disabled={busy || !password || (!!siteKey && !human)} className={`${corner} right-5 bg-gradient-to-r from-[#8cc556] to-aqua text-[#0b231d] shadow-lg shadow-[#63c9a5]/25 hover:brightness-110`}>
-              Log in {status === "checking" ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}
+              Log in {status === "checking" ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px] max-[385px]:hidden" />}
             </button>
           </form>
         )}

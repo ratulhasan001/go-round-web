@@ -120,9 +120,12 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
   x.globalAlpha = 1;
 }
 
+const FRAME = 1000 / 30; // slow movement: 30 pictures a second look the same as 60 and cost half
+
 /**
- * The login pages' background: light falling through deep water. One canvas, so phones repaint a single picture
- * instead of hundreds of parts.
+ * The login pages' background: light falling through deep water onto swaying grass, with the visiting card's fish and
+ * bubbles. All of it is one canvas, so phones repaint a single picture instead of hundreds of parts. It stops while the
+ * tab is hidden and stands still for people who ask for less motion.
  */
 export function DeepWater() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -131,9 +134,12 @@ export function DeepWater() {
     const c = canvas.current;
     const x = c?.getContext("2d");
     if (!c || !x) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let W = 0;
     let H = 0;
-    const t = 7;
+    let t = 7;
+    let last = 0;
+    let raf = 0;
     const paint = () => W && H && draw(x, W, H, t);
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -144,10 +150,31 @@ export function DeepWater() {
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
       paint();
     };
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < FRAME - 2) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      t += dt;
+      paint();
+    };
+    const play = () => {
+      cancelAnimationFrame(raf);
+      if (still.matches) paint();
+      else if (!document.hidden) raf = requestAnimationFrame(loop);
+    };
     const watch = new ResizeObserver(size);
     watch.observe(c);
     size();
-    return () => watch.disconnect();
+    play();
+    document.addEventListener("visibilitychange", play);
+    still.addEventListener("change", play);
+    return () => {
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+      document.removeEventListener("visibilitychange", play);
+      still.removeEventListener("change", play);
+    };
   }, []);
 
   return <canvas ref={canvas} className="pointer-events-none fixed inset-0 size-full" aria-hidden />;

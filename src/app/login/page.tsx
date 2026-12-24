@@ -503,7 +503,7 @@ export default function LoginPage() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3">
               <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-[#cfe5da]">
                 <input type="checkbox" checked={remember} disabled={busy} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[#8cc556]" />
                 Remember me

@@ -18,6 +18,7 @@ const BLADES = Array.from({ length: 190 }, (_, i) => {
   const edge = Math.abs(at - 0.5) * 2; // tall at the sides, short under the card
   return { at, height: (0.1 + 0.44 * edge ** 1.7) * r(0.45, 1.12), width: r(1.5, 5), lean: r(-0.5, 0.5), phase: r(0, 6), near: r(), color: GREENS[i % GREENS.length]! };
 }).sort((a, b) => a.near - b.near);
+const BUBBLES = Array.from({ length: 46 }, () => ({ at: r(), start: r(), speed: r(0.03, 0.075), size: r(1.5, 6), phase: r(0, 6) }));
 const FISH = [
   { y: 0.3, size: 26, speed: 0.02, start: 0.1 },
   { y: 0.42, size: 17, speed: 0.026, start: 0.16 },
@@ -101,6 +102,21 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
     x.stroke();
   }
 
+  x.lineWidth = 1.3;
+  x.strokeStyle = "#c6f4fb";
+  x.fillStyle = "#ffffffaa";
+  for (const b of BUBBLES) {
+    const up = (b.start + t * b.speed) % 1;
+    const px = b.at * W + 8 * Math.sin(up * 22 + b.phase);
+    const py = H * (1.02 - up * 1.05);
+    x.globalAlpha = 0.65 * Math.min(1, (1 - up) * 4);
+    x.beginPath();
+    x.arc(px, py, b.size, 0, 7);
+    x.stroke();
+    x.beginPath();
+    x.arc(px - b.size * 0.35, py - b.size * 0.35, b.size * 0.2, 0, 7);
+    x.fill();
+  }
   x.globalAlpha = 1;
 }
 

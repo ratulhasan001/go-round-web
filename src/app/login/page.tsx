@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Fingerprint, Loader2, LockKeyhole, LockKeyholeOpen, Mail, Smartphone } from "lucide-react";
-import { LoginShell, loginButton, loginField, loginInput, loginLabel, loginLink } from "@/components/LoginShell";
+import { LoginBadge, LoginShell, loginButton, loginEyebrow, loginField, loginInput, loginLabel, loginLink } from "@/components/LoginShell";
 import { Turnstile } from "@/components/Turnstile";
 import { useClientValue } from "@/components/ui";
 import { forgetDeviceCopy } from "@/lib/store";
@@ -295,21 +295,11 @@ export default function LoginPage() {
 
   return (
     <LoginShell>
-        {/* lock badge */}
-        <div className="relative mx-auto mb-5 grid size-16 place-items-center">
-          <span
-            className={`absolute inset-0 rounded-2xl transition-colors duration-300 ${status === "error" ? "bg-red-400/30" : "bg-[#8cc556]/25"} ${status === "idle" ? "animate-pin-halo" : ""}`}
-          />
-          <span
-            className={`relative grid size-16 place-items-center rounded-2xl text-[#0e2a23] shadow-lg transition-all duration-300 ${
-              status === "error" ? "bg-gradient-to-br from-red-300 to-red-400 shadow-red-400/25" : "bg-gradient-to-br from-[#8cc556] to-aqua shadow-[#8cc556]/20"
-            } ${status === "success" ? "animate-pin-unlock" : ""} ${status === "error" ? "animate-pin-wobble" : ""}`}
-          >
-            <Lock className="size-7" strokeWidth={2.2} />
-          </span>
-        </div>
+        <LoginBadge error={status === "error"} halo={status === "idle"} className={status === "success" ? "animate-pin-unlock" : status === "error" ? "animate-pin-wobble" : ""}>
+          <Lock className="size-7" strokeWidth={2.2} />
+        </LoginBadge>
 
-        <div className="mb-1 text-center text-[11px] font-bold uppercase tracking-[0.28em] text-[#8cc556]">{ticket ? "Step 2 of 2" : "Restricted access"}</div>
+        <div className={loginEyebrow}>{ticket ? "Step 2 of 2" : "Restricted access"}</div>
         <h1 className="text-center font-[family-name:var(--font-bricolage)] text-3xl font-extrabold tracking-[-0.02em]">{title}</h1>
         <p className="mt-1.5 text-center text-[14px] text-[#b9d8c9]/75">{hint}</p>
         {idle && !ticket && status !== "success" && (

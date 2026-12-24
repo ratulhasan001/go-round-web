@@ -1,13 +1,34 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { DeepWater } from "./DeepWater";
 
 /** The deep-water backdrop and glass card of the login pages. */
 export function LoginShell({ children }: { children: React.ReactNode }) {
+  const card = useRef<HTMLElement>(null);
+
+  // the card leans a little towards the mouse, and lies flat while the mouse is on it, so typing and clicking stay steady
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    const move = (e: PointerEvent) => {
+      const el = card.current;
+      if (!el) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      el.style.transform = el.contains(e.target as Node) ? "" : `rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg)`;
+    };
+    window.addEventListener("pointermove", move);
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+
   return (
     <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-3.5 py-6 text-white sm:px-5 sm:py-10">
       <DeepWater />
-      <section className="login-card animate-fade-up relative w-full max-w-[412px] rounded-[32px] px-6 pb-7 pt-8 sm:px-9">
-        {children}
-      </section>
+      <div className="animate-fade-up relative w-full max-w-[412px] [perspective:1400px]">
+        <section ref={card} className="login-card relative rounded-[32px] px-6 pb-7 pt-8 transition-transform duration-500 ease-out sm:px-9">
+          {children}
+        </section>
+      </div>
     </main>
   );
 }

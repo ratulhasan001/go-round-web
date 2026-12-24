@@ -2,8 +2,40 @@
 
 import { useEffect, useRef } from "react";
 
+const FISH = [
+  { y: 0.3, size: 26, speed: 0.02, start: 0.1 },
+  { y: 0.42, size: 17, speed: 0.026, start: 0.16 },
+  { y: 0.22, size: 15, speed: -0.022, start: 0.18 },
+  { y: 0.56, size: 22, speed: -0.016, start: 0.09 },
+  { y: 0.36, size: 13, speed: -0.022, start: 0.24 },
+];
+
+/** One line-drawn fish, as on the visiting card. */
+function drawFish(x: CanvasRenderingContext2D, px: number, py: number, size: number, dir: number, t: number) {
+  const tail = 0.16 * Math.sin(t * 6);
+  x.save();
+  x.translate(px, py);
+  x.scale(dir * size, size);
+  x.lineWidth = 2.2 / size;
+  x.lineJoin = "round";
+  x.strokeStyle = x.fillStyle = "#7fdcf5";
+  x.beginPath();
+  x.moveTo(1.5, 0);
+  x.quadraticCurveTo(0.5, -0.95, -1, -0.05);
+  x.lineTo(-1.7, -0.55 + tail);
+  x.quadraticCurveTo(-1.45, tail, -1.7, 0.55 + tail);
+  x.lineTo(-1, 0.05);
+  x.quadraticCurveTo(0.5, 0.95, 1.5, 0);
+  x.stroke();
+  x.beginPath();
+  x.arc(0.95, -0.12, 0.1, 0, 7);
+  x.fill();
+  x.restore();
+}
+
 /** The whole picture at time `t` (seconds). */
 function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
+  const phone = W < 700;
   let g = x.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, "#1c6470");
   g.addColorStop(0.42, "#0f3a36");
@@ -32,6 +64,11 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
     x.lineTo(top + slant + half * 4, H * 0.9);
     x.lineTo(top + slant - half * 4, H * 0.9);
     x.fill();
+  }
+
+  for (const f of FISH) {
+    const at = ((((f.start + t * f.speed) % 1.2) + 1.2) % 1.2) - 0.1; // off one side, back on the other
+    drawFish(x, at * W, f.y * H + 10 * Math.sin(t * 0.8 + f.start * 30), f.size * (phone ? 0.7 : 1), Math.sign(f.speed), t + f.start * 20);
   }
 }
 

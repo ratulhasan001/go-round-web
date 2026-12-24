@@ -22,6 +22,23 @@ export function LoginShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The round badge on top of the card, with a thin ring like a bubble. Red after a mistake. */
+export function LoginBadge({ children, error = false, className = "", halo = false }: { children: React.ReactNode; error?: boolean; className?: string; halo?: boolean }) {
+  return (
+    <div className="relative mx-auto mb-5 mt-1 grid size-[68px] place-items-center">
+      <span className={`absolute -inset-2 rounded-full border-[1.5px] transition-colors duration-300 ${error ? "border-red-300/50" : "border-[#a9ecf5]/45"} ${halo ? "animate-pin-halo" : ""}`} />
+      <span
+        className={`relative grid size-full place-items-center rounded-full text-[#0b231d] shadow-lg transition-all duration-300 ${
+          error ? "bg-gradient-to-br from-red-300 to-red-400 shadow-red-400/30" : "bg-gradient-to-br from-[#a6db6c] to-aqua shadow-aqua/25"
+        } ${className}`}
+      >
+        {children}
+      </span>
+    </div>
+  );
+}
+
+export const loginEyebrow = "mb-1 text-center text-[13px] font-bold text-[#a3d873]";
 export const loginField = "flex items-center rounded-2xl border-2 bg-black/20 transition-colors focus-within:border-[#8cc556]";
 export const loginInput = "h-14 min-w-0 flex-1 bg-transparent px-4 text-[17px] font-semibold tracking-wide text-white outline-none placeholder:text-white/25";
 export const loginLabel = "mb-1.5 block text-[12px] font-bold uppercase tracking-[0.14em] text-white/55";

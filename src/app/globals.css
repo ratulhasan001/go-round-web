@@ -132,6 +132,11 @@ input[type="number"] {
   animation: fade-up 0.35s ease-out both;
 }
 
+/* ---------- Login pages: deep water ---------- */
+/* the same colours as the canvas (DeepWater.tsx), so nothing flashes before it is drawn */
+.login-water {
+  background: radial-gradient(90% 85% at 50% -10%, #58a9b0 0%, transparent 100%), linear-gradient(#1c6470, #0f3a36 42%, #07191a);
+}
 /* ---------- PIN login ---------- */
 @keyframes pin-pop {
   0% {

@@ -1,21 +1,11 @@
-import { WAVE_BACK, WAVE_FRONT } from "@/lib/theme";
+import { DeepWater } from "./DeepWater";
 
-/** The dark, glowing backdrop and glass card of the login pages. */
+/** The deep-water backdrop and glass card of the login pages. */
 export function LoginShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-[#0e2a23] px-5 py-10 text-white">
-      {/* soft background light */}
-      <div className="animate-drift pointer-events-none absolute -left-32 -top-32 size-[420px] rounded-full bg-aqua/20 blur-3xl" />
-      <div className="animate-drift-slow pointer-events-none absolute -bottom-40 -right-24 size-[460px] rounded-full bg-[#8cc556]/15 blur-3xl" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "22px 22px" }}
-      />
-      <svg viewBox="0 0 595 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full" aria-hidden>
-        <path d={WAVE_BACK} className="fill-aqua/15" />
-        <path d={WAVE_FRONT} className="fill-[#8cc556]/20" />
-      </svg>
-      <section className="animate-fade-up relative w-full max-w-[380px] rounded-[32px] border border-white/10 bg-white/[0.06] px-6 pb-7 pt-8 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-8">
+    <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-5 py-10 text-white">
+      <DeepWater />
+      <section className="animate-fade-up relative w-full max-w-[380px] rounded-[32px] border border-white/10 bg-white/[0.06] px-6 pb-7 pt-8 shadow-2xl shadow-black/40 sm:px-8">
         {children}
       </section>
     </main>

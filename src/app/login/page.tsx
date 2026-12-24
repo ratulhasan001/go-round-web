@@ -28,6 +28,8 @@ const goNext = () => safeNext(new URLSearchParams(window.location.search).get("n
 const field = loginField;
 const inputCls = loginInput;
 const linkBtn = loginLink;
+/** A button in a top corner of the card. */
+const corner = "absolute top-5 inline-flex h-11 items-center gap-1.5 rounded-2xl px-3.5 text-[14px] font-extrabold transition active:scale-[0.97] disabled:opacity-50";
 
 interface Answer {
   ok?: boolean;
@@ -522,7 +524,6 @@ export default function LoginPage() {
               </div>
             )}
 
-            <SubmitButton status={status} disabled={busy || !password || (!!siteKey && !human)} label="Log in" />
 
             {passkeys && (
               <>
@@ -539,6 +540,9 @@ export default function LoginPage() {
                 </button>
               </>
             )}
+            <button type="submit" disabled={busy || !password || (!!siteKey && !human)} className={`${corner} right-5 bg-gradient-to-r from-[#8cc556] to-aqua text-[#0b231d] shadow-lg shadow-[#63c9a5]/25 hover:brightness-110`}>
+              Log in {status === "checking" ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}
+            </button>
           </form>
         )}
     </LoginShell>

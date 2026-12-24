@@ -137,6 +137,24 @@ input[type="number"] {
 .login-water {
   background: radial-gradient(90% 85% at 50% -10%, #58a9b0 0%, transparent 100%), linear-gradient(#1c6470, #0f3a36 42%, #07191a);
 }
+.login-card {
+  background: linear-gradient(165deg, #24524af2, #14352df7 45%, #10302afa);
+  box-shadow: 0 40px 90px -30px #000c, inset 0 1px 0 #ffffff38;
+}
+/* a glass edge that catches the light at the top and the green at the bottom */
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #ffffff66, #ffffff14 35%, #ffffff10 70%, #8cc55677);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
 /* ---------- PIN login ---------- */
 @keyframes pin-pop {
   0% {

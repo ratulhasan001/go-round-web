@@ -3,9 +3,9 @@ import { DeepWater } from "./DeepWater";
 /** The deep-water backdrop and glass card of the login pages. */
 export function LoginShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-5 py-10 text-white">
+    <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-3.5 py-6 text-white sm:px-5 sm:py-10">
       <DeepWater />
-      <section className="animate-fade-up relative w-full max-w-[380px] rounded-[32px] border border-white/10 bg-white/[0.06] px-6 pb-7 pt-8 shadow-2xl shadow-black/40 sm:px-8">
+      <section className="login-card animate-fade-up relative w-full max-w-[412px] rounded-[32px] px-6 pb-7 pt-8 sm:px-9">
         {children}
       </section>
     </main>

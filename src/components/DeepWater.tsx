@@ -2,6 +2,22 @@
 
 import { useEffect, useRef } from "react";
 
+/** The same numbers every time, so the meadow never jumps between visits. */
+function rng(seed: number) {
+  let s = seed;
+  return (a = 0, b = 1) => {
+    s = (s * 16807) % 2147483647;
+    return a + ((b - a) * s) / 2147483647;
+  };
+}
+
+const r = rng(11);
+const GREENS = ["#8cc556", "#5e9e39", "#2f7d5b", "#3f9a8a", "#a6db6c"];
+const BLADES = Array.from({ length: 190 }, (_, i) => {
+  const at = r(-0.02, 1.02);
+  const edge = Math.abs(at - 0.5) * 2; // tall at the sides, short under the card
+  return { at, height: (0.1 + 0.44 * edge ** 1.7) * r(0.45, 1.12), width: r(1.5, 5), lean: r(-0.5, 0.5), phase: r(0, 6), near: r(), color: GREENS[i % GREENS.length]! };
+}).sort((a, b) => a.near - b.near);
 const FISH = [
   { y: 0.3, size: 26, speed: 0.02, start: 0.1 },
   { y: 0.42, size: 17, speed: 0.026, start: 0.16 },
@@ -70,6 +86,22 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
     const at = ((((f.start + t * f.speed) % 1.2) + 1.2) % 1.2) - 0.1; // off one side, back on the other
     drawFish(x, at * W, f.y * H + 10 * Math.sin(t * 0.8 + f.start * 30), f.size * (phone ? 0.7 : 1), Math.sign(f.speed), t + f.start * 20);
   }
+
+  x.lineCap = "round";
+  for (const b of BLADES) {
+    const px = b.at * W;
+    const h = b.height * H * (phone ? 0.6 : 1);
+    const sway = (b.lean * 0.35 + 0.13 * Math.sin(t * 0.9 + b.phase + b.at * 5)) * h;
+    x.globalAlpha = 0.25 + 0.6 * b.near;
+    x.strokeStyle = b.color;
+    x.lineWidth = b.width * (0.6 + 0.6 * b.near);
+    x.beginPath();
+    x.moveTo(px, H + 6);
+    x.bezierCurveTo(px, H - h * 0.45, px + sway * 0.35, H - h * 0.7, px + sway, H - h);
+    x.stroke();
+  }
+
+  x.globalAlpha = 1;
 }
 
 /**

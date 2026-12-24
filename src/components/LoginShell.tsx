@@ -29,9 +29,9 @@ export function LoginBadge({ children, error = false, className = "", halo = fal
 }
 
 export const loginEyebrow = "mb-1 text-center text-[13px] font-bold text-[#a3d873]";
-export const loginField = "flex items-center rounded-2xl border-2 bg-black/20 transition-colors focus-within:border-[#8cc556]";
+export const loginField = "flex items-center rounded-2xl border-2 bg-[#04151180] transition focus-within:border-[#8cc556] focus-within:ring-4 focus-within:ring-[#8cc556]/15";
 export const loginInput = "h-14 min-w-0 flex-1 bg-transparent px-4 text-[17px] font-semibold tracking-wide text-white outline-none placeholder:text-white/25";
-export const loginLabel = "mb-1.5 block text-[12px] font-bold uppercase tracking-[0.14em] text-white/55";
-export const loginLink = "text-[13px] font-semibold text-[#b9d8c9]/70 underline-offset-4 transition hover:text-white hover:underline";
+export const loginLabel = "mb-1.5 block text-[14px] font-semibold text-[#cfe5da]";
+export const loginLink = "text-[14px] font-semibold text-[#cfe5da] underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white";
 export const loginButton =
-  "mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8cc556] to-aqua py-3.5 text-[16px] font-extrabold text-[#0e2a23] shadow-lg shadow-[#8cc556]/20 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50";
+  "mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8cc556] to-aqua py-3.5 text-[16px] font-extrabold text-[#0b231d] shadow-lg shadow-[#63c9a5]/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50";

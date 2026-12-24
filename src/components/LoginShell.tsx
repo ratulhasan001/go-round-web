@@ -22,7 +22,7 @@ export function LoginShell({ children, lit = false }: { children: React.ReactNod
   }, []);
 
   return (
-    <main className="login-water relative grid min-h-dvh place-items-center overflow-hidden px-3.5 py-6 text-white sm:px-5 sm:py-10">
+    <main className="login-water relative grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden px-3.5 py-6 text-white sm:px-5 sm:py-10">
       <DeepWater lit={lit} />
       <div className="animate-fade-up relative w-full max-w-[412px] [perspective:1400px]">
         <section ref={card} className="login-card relative rounded-[32px] px-6 pb-7 pt-8 transition-transform duration-500 ease-out sm:px-9">

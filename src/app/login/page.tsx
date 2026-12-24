@@ -524,21 +524,11 @@ export default function LoginPage() {
               </div>
             )}
 
-
+            {/* in the card's top corners, either side of the lock; last in the form, so Tab still goes through the fields first */}
             {passkeys && (
-              <>
-                <div className="my-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/35">
-                  <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
-                </div>
-                <button
-                  type="button"
-                  onClick={passkeyLogin}
-                  disabled={busy}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] py-3.5 text-[15px] font-bold text-white transition hover:border-[#8cc556]/50 hover:bg-white/[0.1] active:scale-[0.98] disabled:opacity-50"
-                >
-                  <Fingerprint className="size-5 text-[#8cc556]" /> Log in with a passkey
-                </button>
-              </>
+              <button type="button" onClick={passkeyLogin} disabled={busy} aria-label="Log in with a passkey" className={`${corner} left-5 border border-white/15 bg-white/[0.06] text-white hover:border-[#8cc556]/50 hover:bg-white/[0.1]`}>
+                <Fingerprint className="size-[18px] text-[#8cc556]" /> Passkey
+              </button>
             )}
             <button type="submit" disabled={busy || !password || (!!siteKey && !human)} className={`${corner} right-5 bg-gradient-to-r from-[#8cc556] to-aqua text-[#0b231d] shadow-lg shadow-[#63c9a5]/25 hover:brightness-110`}>
               Log in {status === "checking" ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}

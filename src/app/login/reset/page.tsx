@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
-import { LoginShell, loginButton, loginField, loginInput, loginLabel, loginLink } from "@/components/LoginShell";
+import { LoginBadge, LoginShell, loginButton, loginEyebrow, loginField, loginInput, loginLabel, loginLink } from "@/components/LoginShell";
 
 const MIN = 12;
 
@@ -57,10 +57,10 @@ export default function ResetPage() {
 
   return (
     <LoginShell>
-      <div className="relative mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#8cc556] to-aqua text-[#0e2a23] shadow-lg shadow-[#8cc556]/20">
+      <LoginBadge error={state === "bad"} className={state === "done" ? "animate-pin-unlock" : ""}>
         <KeyRound className="size-7" strokeWidth={2.2} />
-      </div>
-      <div className="mb-1 text-center text-[11px] font-bold uppercase tracking-[0.28em] text-[#8cc556]">Password reset</div>
+      </LoginBadge>
+      <div className={loginEyebrow}>Password reset</div>
       <h1 className="text-center font-[family-name:var(--font-bricolage)] text-3xl font-extrabold tracking-[-0.02em]">
         {state === "done" ? "All set!" : "New password"}
       </h1>

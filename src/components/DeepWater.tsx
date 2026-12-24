@@ -50,8 +50,8 @@ function drawFish(x: CanvasRenderingContext2D, px: number, py: number, size: num
   x.restore();
 }
 
-/** The whole picture at time `t` (seconds). */
-function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
+/** The whole picture at time `t` (seconds); `glow` 0..1 is the extra light after logging in. */
+function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number, glow: number) {
   const phone = W < 700;
   let g = x.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, "#1c6470");
@@ -60,7 +60,7 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
   x.fillStyle = g;
   x.fillRect(0, 0, W, H);
   g = x.createRadialGradient(W / 2, -H * 0.1, 0, W / 2, -H * 0.1, H * 0.95);
-  g.addColorStop(0, "rgba(150,236,240,0.5)");
+  g.addColorStop(0, `rgba(150,236,240,${0.5 + 0.3 * glow})`);
   g.addColorStop(1, "rgba(86,202,238,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, W, H);
@@ -70,7 +70,7 @@ function draw(x: CanvasRenderingContext2D, W: number, H: number, t: number) {
     const top = W * (0.5 + (i - 4) * 0.075);
     const slant = ((i - 4) * 0.17 + 0.02 * Math.sin(t * 0.3 + i)) * H;
     const half = W * 0.018 * (1 + (i % 3));
-    const light = 0.085 * (0.55 + 0.45 * Math.sin(t * 0.45 + i * 1.9));
+    const light = 0.085 * (0.55 + 0.45 * Math.sin(t * 0.45 + i * 1.9)) + 0.05 * glow;
     g = x.createLinearGradient(0, 0, 0, H * 0.9);
     g.addColorStop(0, `rgba(200,255,250,${light * 2})`);
     g.addColorStop(1, "rgba(200,255,250,0)");
@@ -125,10 +125,16 @@ const FRAME = 1000 / 30; // slow movement: 30 pictures a second look the same as
 /**
  * The login pages' background: light falling through deep water onto swaying grass, with the visiting card's fish and
  * bubbles. All of it is one canvas, so phones repaint a single picture instead of hundreds of parts. It stops while the
- * tab is hidden and stands still for people who ask for less motion.
+ * tab is hidden and stands still for people who ask for less motion. `lit` lets more light in (logged in).
  */
-export function DeepWater() {
+export function DeepWater({ lit = false }: { lit?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const isLit = useRef(lit);
+  const redraw = useRef<() => void>(() => {});
+  useEffect(() => {
+    isLit.current = lit;
+    redraw.current();
+  }, [lit]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -138,9 +144,10 @@ export function DeepWater() {
     let W = 0;
     let H = 0;
     let t = 7;
+    let glow = 0;
     let last = 0;
     let raf = 0;
-    const paint = () => W && H && draw(x, W, H, t);
+    const paint = () => W && H && draw(x, W, H, t, glow);
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = c.clientWidth;
@@ -156,12 +163,18 @@ export function DeepWater() {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       t += dt;
+      glow += ((isLit.current ? 1 : 0) - glow) * Math.min(1, dt * 6);
       paint();
     };
     const play = () => {
       cancelAnimationFrame(raf);
-      if (still.matches) paint();
-      else if (!document.hidden) raf = requestAnimationFrame(loop);
+      if (still.matches) {
+        glow = isLit.current ? 1 : 0;
+        paint();
+      } else if (!document.hidden) raf = requestAnimationFrame(loop);
+    };
+    redraw.current = () => {
+      if (still.matches) play();
     };
     const watch = new ResizeObserver(size);
     watch.observe(c);
@@ -174,6 +187,7 @@ export function DeepWater() {
       watch.disconnect();
       document.removeEventListener("visibilitychange", play);
       still.removeEventListener("change", play);
+      redraw.current = () => {};
     };
   }, []);
 
